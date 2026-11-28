@@ -1,0 +1,9 @@
+# App backups contain boarder names, rooms and balances - never commit them
+zaifa-backup-*.json
+*.json.bak
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
