@@ -1,35 +1,95 @@
-# zaifa-5th-floor-meal-system
-Zaifa 5th Floor Meal System Management
+<div align="center">
+
 # জাইফা ছাত্রাবাস মিল সিস্টেম
+### Zaifa 5th Floor Meal System
 
-A single-page web app for managing a student hostel mess: daily meal modes, bazar (grocery) duty roster and budget, boarder payments, shared bills, and monthly balances with carry-forward.
+A lightweight, mobile-first web app for running a student hostel mess: daily meals, bazar duty, payments, bills and monthly balances, in one place.
 
-Built as one dependency-free `index.html` (vanilla JavaScript) backed by Firebase Realtime Database and Firebase Authentication. No build step.
+[![Live](https://img.shields.io/badge/Live-GitHub%20Pages-0a7cff?style=for-the-badge&logo=github)](https://airahat-st.github.io/zaifa-5th-floor-meal-system/)
+![HTML5](https://img.shields.io/badge/HTML5-single%20file-e34f26?style=flat-square&logo=html5&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-vanilla-f7df1e?style=flat-square&logo=javascript&logoColor=black)
+![Firebase](https://img.shields.io/badge/Firebase-Auth%20%2B%20Realtime%20DB-ffca28?style=flat-square&logo=firebase&logoColor=black)
+
+**[Open the live app](https://airahat-st.github.io/zaifa-5th-floor-meal-system/)**
+
+</div>
+
+---
+
+## Overview
+
+This project replaces the paper-based mess register of **জাইফা ছাত্রাবাস, 5th floor** with a live, shared web app. Boarders can check the day's bazar, their own balance and the bazar roster from their phones. Monthly meal managers update meals, payments and bills, and everything stays in sync in real time.
+
+The whole app is one dependency-free `index.html`. There is no build step, no framework and no server to maintain.
 
 ## Features
 
-- **Today's bazar:** live counts for night / morning / noon meals, budget, and a downloadable bazar-list image.
-- **Individual Expense:** per-boarder balance, every payment with its date, meal cost, bills and extras, plus a downloadable gridded summary image. Closing balance carries forward to the next month.
-- **Meal set (managers):** F / N / D / X modes with a configurable daily cutoff time (Asia/Dhaka).
-- **বাজারকারির তালিকা:** current month for everyone; managers can also prepare next month in advance. Auto-arrange and A4 image export.
-- **Roles:** Super Admin creates month-limited manager accounts; managers edit data; everyone else has a read-only view.
-- **Settings:** default rates, khala count, special-day rates, boarder management, JSON backup and restore.
+### For everyone (read-only)
+- **Today's bazar:** live counts for night, morning and noon meals, the day's bazar person, the budget and the expected return. A one-tap image download makes sharing easy.
+- **Individual Expense:** each boarder's available balance, every payment with its date, meal cost (F / N / D counts), bills, extra costs and full meal history.
+- **বাজারকারির তালিকা:** the current month's bazar duty roster, with an A4 image download.
 
-System start date: **1 December 2026** (all earlier days are treated as meal-off).
+### For managers
+- **Meal set:** per-boarder modes **F** (full), **N** (night half), **D** (noon half) and **X** (off), with a configurable daily cutoff time.
+- **Payments:** record collections with date and note; void entries with strike-through history.
+- **Bills and extras:** internet, bua and extra costs, split equally or entered per person, kept as drafts until added to everyone's account and revertable.
+- **Bazar roster:** assign by day or auto-arrange from a chosen first and last person. Next month can be prepared in advance.
+- **Special rates:** override F / N / D for a specific day, for everyone or for one boarder.
+- **Boarders:** add, remove for one month, or remove permanently.
+- **Settings and backup:** default rates, khala count, cutoff time, JSON backup and restore.
 
-## Live site
+### For the Super Admin
+- Create **month-limited manager accounts** (name, mobile number, password, batch and the month they are valid for).
+- The manager's batch syncs automatically, so boarders senior to the manager get the "ভাই" suffix for that month.
+- Delete expense, collection and meal-set data, or everything before the system start date.
 
-`https://<your-username>.github.io/<repository-name>/`
+## How the numbers work
 
-## Deploy on GitHub Pages
+| Item | Rule |
+| --- | --- |
+| **Meal modes** | F = morning + noon + night, N = morning + night, D = morning + noon, X = off. Morning is never off on its own. |
+| **Cutoff time** | Changes made before the cutoff can take effect today; at or after it, the earliest effective date is tomorrow. Times use Asia/Dhaka. |
+| **Rates** | Default F / N / D rates apply every day unless a special rate exists for that day or boarder. |
+| **Khala** | Counted as +1 per meal and added to the daily budget at the F rate. Never deducted from a boarder's balance. |
+| **Balance** | Carry-forward + payments - meal cost - bills - extras. Balances are always calculated, never stored. |
+| **Carry-forward** | A boarder's closing balance rolls into the next month, starting from the system start date. |
+| **System start** | 1 December 2026. Earlier days count as meal-off. |
 
-1. Push `index.html` to the `main` branch.
-2. Repository **Settings -> Pages -> Build and deployment**: Source = *Deploy from a branch*, Branch = `main`, folder = `/ (root)`.
-3. Wait about a minute; the site URL appears at the top of the Pages settings.
+## Roles
 
-## Firebase configuration
+| Role | Access |
+| --- | --- |
+| **Viewer** | Read-only: today's bazar, Individual Expense, bazar roster |
+| **Manager** | Edit meals, payments, bills, roster, rates and boarders; valid only for the month set by the Super Admin |
+| **Super Admin** | Everything above, plus manager accounts and data deletion |
 
-Configuration lives at the top of the `<script>` in `index.html`:
+## Tech stack
+
+- **Frontend:** HTML, CSS and vanilla JavaScript in a single file, designed mobile-first with a glass-style UI and Hind Siliguri / Inter fonts
+- **Backend:** Firebase Realtime Database (live sync over server-sent events)
+- **Auth:** Firebase Authentication, email/password (managers log in with a mobile number)
+- **Hosting:** GitHub Pages
+- **Exports:** client-side canvas rendering for PNG images
+
+## Project structure
+
+```
+.
+├── index.html     # the entire application
+├── README.md
+└── .gitignore
+```
+
+## Deployment
+
+The site is served from the `main` branch root through GitHub Pages.
+
+1. Edit `index.html` and commit to `main`.
+2. GitHub Pages redeploys automatically in about a minute.
+
+### Firebase configuration
+
+The constants at the top of the `<script>` block in `index.html` connect the app to Firebase:
 
 | Constant | Purpose |
 | --- | --- |
@@ -37,21 +97,20 @@ Configuration lives at the top of the `<script>` in `index.html`:
 | `SUPER_UID` | Firebase Auth UID of the Super Admin |
 | `FB_BASE` | Realtime Database URL |
 
-Data paths: `zaifa_mess_v1` (app data) and `zaifa_managers` (manager accounts).
+Data lives under `zaifa_mess_v1` (app data) and `zaifa_managers` (manager accounts).
 
-### Security checklist
+## Security notes
 
-The API key is not a secret; access is controlled by **Realtime Database rules** and **API key restrictions**. Before sharing the link:
+- Firebase web API keys are not secrets. Access is enforced by **Realtime Database rules**, which must allow writes only for the Super Admin and active managers listed under `zaifa_managers`.
+- The API key should be restricted to the `https://airahat-st.github.io/*` referrer and to the Identity Toolkit and Token Service APIs in Google Cloud Console.
+- The read-only view loads data without login, so keep the database URL private.
+- Manager month limits are checked at login.
+- Backup files (`zaifa-backup-*.json`) contain boarder data and are excluded by `.gitignore`. Never commit them.
 
-- [ ] Rules must allow writes only for the Super Admin and active managers listed under `zaifa_managers`, not for any signed-in user, because anyone can create an Auth account with a public key.
-- [ ] Decide whether public read is acceptable. The read-only view fetches data without login, so names, rooms and balances are readable by anyone who knows the database URL.
-- [ ] In Google Cloud Console -> APIs & Services -> Credentials, restrict the key to HTTP referrer `https://<your-username>.github.io/*` and to the Identity Toolkit and Token Service APIs.
-- [ ] Never commit backup files (`zaifa-backup-*.json`); they are git-ignored.
+## Backup and restore
 
-## Backups
+Open **আরও → ব্যাকআপ** to download a full JSON backup or restore one. Take a backup before any bulk deletion, and store backups outside this repository.
 
-Use **আরও -> ব্যাকআপ -> ব্যাকআপ ডাউনলোড** regularly and keep the file outside this repository.
+## Maintainer
 
-## Development
-
-Edit `index.html` and open it in a browser. Use short, descriptive commit messages (for example `Add next-month roster for managers`).
+Maintained by [@airahat-st](https://github.com/airahat-st).
