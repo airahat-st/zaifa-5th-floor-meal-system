@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#e9eeff">
+<meta name="description" content="জাইফা ছাত্রাবাস ৫ম তলা — মিল, বাজার ও হিসাব ব্যবস্থাপনা সিস্টেম (Hostel mess meal management).">
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:title" content="জাইফা ছাত্রাবাস মিল সিস্টেম">
+<meta property="og:description" content="Hostel mess meal, bazar and balance management.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%BD%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <title>জাইফা ছাত্রাবাস মিল সিস্টেম</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -657,6 +663,22 @@ function buyerPng(d){
       card(x,tx,y,tw,TH,22);
       x.save();rr(x,tx,y,tw,TH,22);x.clip();
       var g=x.createLinearGradient(tx,y,tx+tw*.5,y+TH);g.addColorStop(0,GD[k][0]);g.addColorStop(1,GD[k][1]);x.fillStyle=g;x.fillRect(tx,y,tw,TH);
+      var rg;
+      if(k==='n'){
+        rg=x.createRadialGradient(tx+tw*.92,y+TH*.08,0,tx+tw*.92,y+TH*.08,tw*.62);rg.addColorStop(0,'rgba(170,185,255,.3)');rg.addColorStop(1,'rgba(170,185,255,0)');x.fillStyle=rg;x.fillRect(tx,y,tw,TH);
+        [[.14,.7,1.8],[.4,.3,1.3],[.62,.8,1.5],[.78,.52,1.2],[.3,.56,1],[.9,.86,1.3],[.52,.12,1]].forEach(function(a){x.beginPath();x.arc(tx+tw*a[0],y+TH*a[1],a[2],0,7);x.fillStyle='rgba(255,255,255,.8)';x.fill()});
+      }else if(k==='m'){
+        rg=x.createRadialGradient(tx+tw*.5,y+TH*1.35,0,tx+tw*.5,y+TH*1.35,tw*.85);rg.addColorStop(0,'rgba(255,236,190,.7)');rg.addColorStop(1,'rgba(255,236,190,0)');x.fillStyle=rg;x.fillRect(tx,y,tw,TH);
+      }else{
+        rg=x.createRadialGradient(tx+tw*.92,y-TH*.05,0,tx+tw*.92,y-TH*.05,tw*.7);rg.addColorStop(0,'rgba(255,255,255,.5)');rg.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=rg;x.fillRect(tx,y,tw,TH);
+      }
+      x.restore();
+      var IP={n:[['M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z',1],['M18.5 3.5v3M17 5h3',0]],
+        m:[['M6 17a6 6 0 0 1 12 0',1],['M3 20h18M12 6.5v2M5.4 9.9l1.4 1.4M18.6 9.9l-1.4 1.4',0]],
+        u:[['M16.2 12A4.2 4.2 0 1 1 7.8 12 4.2 4.2 0 0 1 16.2 12z',1],['M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4',0]]};
+      x.save();x.translate(tx+tw-18-32,y+16);x.scale(32/24,32/24);
+      x.lineWidth=1.7;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#fff';
+      IP[k].forEach(function(pp){var P2=new Path2D(pp[0]);if(pp[1]){x.fillStyle='rgba(255,255,255,.22)';x.fill(P2)}x.stroke(P2)});
       x.restore();
       var byy=y+TH-20;x.textAlign='left';
       x.fillStyle='rgba(255,255,255,.94)';x.font=F(700,22);x.fillText(l,tx+18,y+37);
@@ -760,8 +782,8 @@ function expPng(ms){
     return [nm(b,ms.slice(0,7)),s.carry,s.pay,s.ml+' ('+mc(b,ms)+')',bs,es,s.bal];
   });
   tblPng('জাইফা ছাত্রাবাস ৫ম তলাঃ মিল সিস্টেম',['Individual Expense',mfmt(ms)],ms.slice(0,7),
-    ['নাম','আগের জমা','টাকা দেওয়া','মিল খরচ (F/N/D)','বিল (খালার বেতন, ওয়াইফাই)','এক্সট্রা','ব্যালেন্স'],
-    rows,[150,95,95,125,220,70,90],['l','r','r','r','r','r','r'],'expense-'+ms.slice(0,7)+'.png',['মোট'].concat(T0));
+    ['নাম','গত-মাসের অবশিষ্ট','প্রদত্ত টাকা','মিল খরচ (F/N/D)','বিল (খালার বেতন, ওয়াইফাই)','এক্সট্রা','অবশিষ্ট ব্যালেন্স'],
+    rows,[150,150,110,230,230,80,160],['l','r','r','r','r','r','r'],'expense-'+ms.slice(0,7)+'.png',['মোট'].concat(T0));
 }
 
 function vMeal(){
@@ -807,7 +829,7 @@ async function sMgr(){
   var html='<div class="card"><h2>ম্যানেজার তৈরি করুন<em class="chip warn">সুপার অ্যাডমিন</em></h2>'
     +'<p class="mute" style="font-size:13px;margin:0 0 8px">নতুন ম্যানেজারের Firebase অ্যাকাউন্ট মোবাইল নম্বর দিয়ে তৈরি হবে। ম্যানেজার তার মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে লগইন করবেন।</p>'
     +'<label>নাম</label><input id="mn" placeholder="ম্যানেজারের নাম">'
-    +'<label>মোবাইল নম্বর (১১ ডিজিট, ০১ দিয়ে শুরু)</label>'
+    +'<label>মোবাইল নম্বর (11 digits, starting with 01)</label>'
     +'<input id="mm" type="tel" inputmode="numeric" maxlength="11" placeholder="01XXXXXXXXX" autocomplete="off">'
     +'<label>পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>'
     +'<div class="pw-wrap"><input id="mp" type="password" placeholder="••••••••" autocomplete="new-password">'
