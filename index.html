@@ -1433,9 +1433,8 @@ function sRat(){
     var bits=[r.F!=null?'F:'+r.F:'',r.N!=null?'N:'+r.N:'',r.D!=null?'D:'+r.D:''].filter(Boolean).join(' ');
     return '<div class="row"><span>'+dfmt(r.day)+' · '+(b?esc(nm(b)):'সবাই')+'<em class="chip">'+bits+'</em></span><a href="#" onclick="delRate(\''+r.id+'\');return false">✕</a></div>';
   }).join('');
-  $('#sub').innerHTML='<div class="card"><h2>স্পেশাল রেট</h2><p class="mute" style="font-size:13px;margin:0 0 6px">নির্দিষ্ট দিনের জন্য মিলের রেট বদলাতে ব্যবহার করুন। বর্ডার ফাঁকা রাখলে সবার জন্য প্রযোজ্য হবে।</p>'
+  $('#sub').innerHTML='<div class="card"><h2>স্পেশাল রেট</h2><p class="mute" style="font-size:13px;margin:0 0 6px">নির্দিষ্ট দিনের জন্য মিলের রেট বদলাতে ব্যবহার করুন। এই রেট সবসময় সবার জন্য প্রযোজ্য হবে।</p>'
     +'<label>তারিখ</label>'+dInp('rd',today())+''
-    +'<label>বর্ডার (ফাঁকা = সবার জন্য)</label><select id="rb"><option value="">—</option>'+opts(D.B)+'</select>'
     +'<div style="display:flex;gap:8px"><div style="flex:1"><label>F (৳)</label><input id="rF" type="number" min="0"></div>'
     +'<div style="flex:1"><label>N (৳)</label><input id="rN" type="number" min="0"></div>'
     +'<div style="flex:1"><label>D (৳)</label><input id="rD" type="number" min="0"></div></div>'
@@ -1444,7 +1443,7 @@ function sRat(){
 }
 function addRate(){
   var d=$('#rd').value;if(!d)return toast('তারিখ দিন');
-  var b=$('#rb').value||null;
+  var b=null;
   var r={id:uid(),day:d,b:b};
   var f=$('#rF').value,n=$('#rN').value,dd=$('#rD').value;
   if(f!=='')r.F=+f;if(n!=='')r.N=+n;if(dd!=='')r.D=+dd;
@@ -1479,7 +1478,7 @@ function sSet(){
   $('#sub').innerHTML='<div class="card"><h2>ডিফল্ট রেট</h2>'
     +'<div class="hint"><b>এই সেটিংগুলো কীভাবে কাজ করে</b><ul>'
     +'<li>বর্ডারের মোড (F / N / D) অনুযায়ী প্রতিদিন এই রেট মিল খরচে কাটে। মোড X (মিল বন্ধ) হলে সেদিনের খরচ 0 ৳।</li>'
-    +'<li>কোনো দিন বা কোনো বর্ডারের জন্য <b>স্পেশাল রেট</b> দেওয়া থাকলে শুধু সেখানে ডিফল্টের বদলে স্পেশাল রেট বসে।</li>'
+    +'<li>কোনো দিনের জন্য <b>স্পেশাল রেট</b> দেওয়া থাকলে শুধু সেই দিন ডিফল্টের বদলে স্পেশাল রেট বসে।</li>'
     +'<li>সকাল একা কখনো বন্ধ করা যায় না, তাই N ও D দুটোতেই সকাল ধরা আছে।</li>'
     +'<li><b>সাবধান:</b> ডিফল্ট রেট বদলালে আগের দিন ও আগের মাসের হিসাবও নতুন রেটে আবার হিসাব হবে। মাসের মাঝে কয়েকদিনের জন্য আলাদা রেট লাগলে স্পেশাল রেট ব্যবহার করুন।</li></ul></div>'
 
