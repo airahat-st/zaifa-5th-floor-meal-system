@@ -32,7 +32,7 @@ The whole app is one dependency-free `index.html`. There is no build step, no fr
 | **ব্যক্তিগত খরচ** | Each boarder's available balance, last month's remaining balance, every payment with its date, meal cost (F / N / D counts), bills and extra costs. A gridded summary image can be downloaded. |
 | **মিলের হিসাব** | Read-only view of every boarder's meal mode (F / N / D / X) for any date from the system start, with that day's meal counts and budget. |
 | **বাজারকারির তালিকা** | The current month's bazar duty roster, with an A4 image download. |
-| **মাসিক সারাংশ** | Day-by-day view of any month: **মিল চলেছে** (how many boarders ran F / N / D, e.g. `20F,2N,1D`), **মিলের বাজেট**, **মিলের খরচ** and **এক্সট্রা খরচ হয়েছে**, plus month totals. |
+| **মাসিক সারাংশ** | Day-by-day view of any month: **মিল চলেছে** (how many boarders ran F / N / D, e.g. `20F,2N,1D`), **মিলের বাজেট** and **এক্সট্রা খরচ হয়েছে**, plus month totals. |
 
 ### For managers
 
@@ -59,7 +59,6 @@ The whole app is one dependency-free `index.html`. There is no build step, no fr
 | **Rates** | Default F / N / D rates apply every day unless a special rate exists for that day or boarder. Changing a default rate recalculates past days too. |
 | **Khala** | Counted as +1 per meal and added to the daily budget at the F rate. Never deducted from a boarder's balance. |
 | **মিলের বাজেট** | The day's bazar budget: every boarder's meal rate plus khala. |
-| **মিলের খরচ** | The sum of every boarder's meal rate for the day, shown with the meal count. |
 | **Balance** | Carry-forward + payments - meal cost - bills - extras. Balances are always calculated, never stored. |
 | **Carry-forward** | A boarder's closing balance, positive or negative, rolls into the next month, starting from the system start date. |
 | **System start** | 1 December 2026. Earlier days count as meal-off and meals set before that date are ignored. |
