@@ -32,13 +32,13 @@ The whole app is one dependency-free `index.html`. There is no build step, no fr
 | **ব্যক্তিগত খরচ** | Each boarder's available balance, last month's remaining balance, every payment with its date, meal cost (F / N / D counts), bills and extra costs. A gridded summary image can be downloaded. |
 | **মিলের হিসাব** | Read-only view of every boarder's meal mode (F / N / D / X) for any date from the system start, with that day's meal counts and budget. |
 | **বাজারকারির তালিকা** | The current month's bazar duty roster, with an A4 image download. |
-| **মাসিক সারাংশ** | Day-by-day view of any month: **মিল চলেছে** (how many boarders ran F / N / D, e.g. `20F,2N,1D`), **মিলের বাজেট** and **এক্সট্রা খরচ হয়েছে**, plus month totals. |
+| **মাসিক সারাংশ** | Day-by-day view of any month: **মিল চলেছে** (how many boarders ran F / N / D, e.g. `20F,2N,1D`), **মিলের বাজেট**, **এক্সট্রা খরচ হয়েছে** and **বিল (খালা, ওয়াইফাই)**, plus month totals. A note under each day says which item was charged and how much. |
 
 ### For managers
 
 - **মিলের হিসাব (edit):** set per-boarder modes **F** (full), **N** (night half), **D** (noon half) and **X** (off), with a configurable daily cutoff time.
 - **Payments:** record collections with date and note; void entries while keeping the history.
-- **Bills and extras:** internet, bua and extra costs, split equally or entered per person, kept as drafts until added to everyone's account and revertable.
+- **Bills and extras:** internet, খালা বিল and extra costs, split equally or entered per person, kept as drafts until added to everyone's account and revertable.
 - **Bazar roster:** assign by day or auto-arrange from a chosen first and last person. Next month can be prepared in advance.
 - **Special rates:** override F / N / D for a specific day, for everyone or for one boarder.
 - **Boarders:** add, remove for one month, or remove permanently.
@@ -58,7 +58,7 @@ The whole app is one dependency-free `index.html`. There is no build step, no fr
 | **Cutoff time** | Changes made before the cutoff can take effect today; at or after it, the earliest effective date is tomorrow. Times use Asia/Dhaka. |
 | **Rates** | Default F / N / D rates apply every day unless a special rate exists for that day or boarder. Changing a default rate recalculates past days too. |
 | **Khala** | Counted as +1 per meal and added to the daily budget at the F rate. Never deducted from a boarder's balance. |
-| **মিলের বাজেট** | The day's bazar budget: every boarder's meal rate plus khala. |
+| **মিলের বাজেট** | The day's total meal budget: meals running × rate (F / N / D, including khala), summed over everyone. It is a total, not a per-person cost. |
 | **Balance** | Carry-forward + payments - meal cost - bills - extras. Balances are always calculated, never stored. |
 | **Carry-forward** | A boarder's closing balance, positive or negative, rolls into the next month, starting from the system start date. |
 | **System start** | 1 December 2026. Earlier days count as meal-off and meals set before that date are ignored. |
