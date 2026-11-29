@@ -963,7 +963,7 @@ function drawM(){
 function setM(id,m){var d=effD();D.C.push({b:id,f:d,m:m,t:Date.now()});if(save()){bgt();toast(dfmt(d)+' থেকে কার্যকর — সেভ হয়েছে')}}
 
 function vMore(){
-  var S=[['pay','টাকা জমা'],['chg','বিল / এক্সট্রা'],['bor','বর্ডার'],['rat','ফিস্ট মিল রেট'],['set','সেটিং'],['bak','ব্যাকআপ']];
+  var S=[['pay','টাকা জমা'],['chg','বিল / এক্সট্রা'],['bor','বর্ডার'],['rat','ফিস্ট মিল রেট'],['set','সেটিং'],['bak','ব্যাকআপ এবং ডেটা ক্লিন']];
   if(isSuper())S.unshift(['mgr','👑 ম্যানেজার']);
   $('#main').innerHTML='<div class="pills">'+S.map(function(s){return '<button class="'+(SUB===s[0]?'on':'')+'" onclick="SUB=\''+s[0]+'\';vMore()">'+s[1]+'</button>'}).join('')+'</div><div id="sub"></div>';
   if(SUB==='pay')sPay();
@@ -1616,13 +1616,13 @@ function sBak(){
     +'<label style="margin-top:12px">পুনরুদ্ধার করতে ফাইল বেছে নিন</label>'
     +'<input type="file" id="restoreFile" accept="application/json">'
     +'<button class="btn g" onclick="importJson()">পুনরুদ্ধার করুন</button></div>'
-    +(isMgr()?'<div class="card"><h2>ডেটা মুছুন</h2>'
+    +(isMgr()?'<div class="card"><h2>ডেটা ক্লিন</h2>'
     +'<div class="hint"><b>সাবধান:</b> এটি ফেরত আনা যায় না। বর্ডারের তথ্য (নাম, রুম, মোবাইল, ব্যাচ ইত্যাদি), রেট, ম্যানেজার ও বাজারকারির তালিকা মুছবে না।</div>'
     +'<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="wx" checked> সব এক্সপেন্স (বিল / এক্সট্রা খরচ) <small class="mute">'+D.G.length+' টি</small></label>'
     +'<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="wp" checked> সব কালেকশন (টাকা জমা) <small class="mute">'+D.P.length+' টি</small></label>'
     +'<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="wm" checked> সব মিল সেট <small class="mute">'+D.C.length+' টি</small></label>'
     +'<div class="hint">মিল সেট মুছলে সবার মোড আবার ডিফল্ট F হয়ে যাবে।</div>'
-    +'<button class="btn r" id="wipeStart" onclick="wipeStart()">নির্বাচিত ডেটা মুছুন</button></div>':'');
+    +'<button class="btn r" id="wipeStart" onclick="wipeStart()">নির্বাচিত ডেটা ক্লিন</button></div>':'');
 }
 function wipeStart(){
   if(!isMgr())return toast('অনুমতি নেই');
@@ -1630,9 +1630,10 @@ function wipeStart(){
   if(!x&&!pp&&!m)return toast('কমপক্ষে একটি বেছে নিন');
   var names=[x?'এক্সপেন্স':'',pp?'কালেকশন':'',m?'মিল সেট':''].filter(Boolean).join(', ');
   $('#md').innerHTML='<div class="modal" onclick="if(event.target===this)closeMd()"><div>'
-    +'<h2>ডেটা মুছুন</h2>'
+    +'<h2>ডেটা ক্লিন</h2>'
     +'<div class="hint"><b>মুছবে:</b> '+names+'। এটি ফেরত আনা যায় না, তাই মুছার আগে ব্যাকআপ ডাউনলোড করা <b>বাধ্যতামূলক</b>।</div>'
     +'<button class="btn g" onclick="exportJson()">ব্যাকআপ ডাউনলোড</button>'
+    +'<div style="margin-top:8px;padding:8px 12px;border-radius:14px;background:rgba(255,236,196,.95);border:1px solid rgba(255,214,150,.95);color:#9a5f00;font-size:12.5px;font-weight:600;line-height:1.5">ডেটা ক্লিন করতে আগে ডাউনলোড করুন, তাহলে সেটা ক্লিন করুন অপশন কাজ করবে।</div>'
     +'<button class="btn r" id="wipeBtn" onclick="wipeData()"'+(bkOk()?'':' disabled')+'>ডেটা ক্লিন করুন</button>'
     +'<button class="btn g" onclick="closeMd()">বাতিল</button></div></div>';
 }
@@ -1654,7 +1655,7 @@ function wipeData(){
   if(pp)D.P=[];
   if(m)D.C=[];
   window._bkN=null;
-  if(save()){$('#md').innerHTML='';toast('ডেটা মুছে ফেলা হয়েছে');sBak()}
+  if(save()){$('#md').innerHTML='';toast('ডেটা ক্লিন হয়েছে');sBak()}
 }
 function exportJson(){
   var blob=new Blob([JSON.stringify(D,null,2)],{type:'application/json'});
