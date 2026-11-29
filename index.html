@@ -476,6 +476,8 @@ function mbFor(mo){var h=D.s.mgrHistory&&D.s.mgrHistory[mo];return (h&&h.batch!=
 function nm(b,mo){return (b.bt!=null&&b.bt<mbFor(mo||today().slice(0,7)))?b.n+' ভাই':b.n}
 function st(b){return b.j||'0000-01-01'}
 
+function normPh(v){return String(v||'').replace(/[০-৯]/g,function(c){return '০১২৩৪৫৬৭৮৯'.indexOf(c)}).replace(/[\s\-]/g,'')}
+function phOk(v){return /^01\d{9}$/.test(v)}
 function isOff(b,mon){return (b.off||[]).some(function(r){return r&&r.f&&r.f<=mon&&(!r.t||mon<=r.t)})}
 function act(d){
   var mon=d.slice(0,7);
@@ -800,7 +802,7 @@ function saveZ(d,img){
 }
 
 function gv(a){
-  if(!a.length)return '<div class="row mute">এই মাসে কোনো টাকা দেওয়া হয়নি</div>';
+  if(!a.length)return '<div class="row mute">এই মাসে কোনো টাকা জমা হয়নি</div>';
   return a.map(function(x){return '<div class="row"><span>'+nfmt(x[0])+(x[2]?' <small class="mute">· '+esc(x[2])+'</small>':'')+'</span><b>'+x[1]+' ৳</b></div>'}).join('');
 }
 function vExp(){
@@ -809,11 +811,11 @@ function vExp(){
   html+=D.B.map(function(b){
     var s=sm(b,ms);
     var t=function(a){return a.length?a.map(function(x){return '<div class="row"><span>'+esc(x[0])+'</span><b>'+x[1]+'</b></div>'}).join(''):'<div class="row mute">—</div>'};
-    return '<div class="card"><div class="nm">'+esc(nm(b,mv))+'<small>রুম '+b.r+'</small></div>'
+    return '<div class="card"><div class="nm">'+esc(nm(b,mv))+'<small>রুম '+b.r+'</small>'+(b.ph?'<small>📱 <a href="tel:'+esc(b.ph)+'" style="color:inherit">'+esc(b.ph)+'</a></small>':'')+'</div>'
       +'<div class="bal '+(s.bal<0?'neg':'')+'">'+s.bal+' ৳<small>Available balance'+(mv>START_MONTH?' (আগের মাসের জমা সহ)':'')+'</small></div>'
       +(mv>START_MONTH?'<div class="row"><span>আগের মাস থেকে জমা (Carry forward)</span><b style="color:'+(s.carry<0?'var(--bad)':'var(--ok)')+'">'+s.carry+' ৳</b></div>':'')
-      +'<div class="sec">টাকা দেওয়া (Given)<em class="chip '+(s.pays.length?'ok':'')+'">'+s.pays.length+' বার</em></div>'+gv(s.pays)
-      +'<div class="row" style="font-weight:700"><span>মোট দেওয়া</span><b style="color:var(--ok)">'+s.pay+' ৳</b></div>'
+      +'<div class="sec">জমাকৃত টাকা<em class="chip '+(s.pays.length?'ok':'')+'">'+s.pays.length+' বার</em></div>'+gv(s.pays)
+      +'<div class="row" style="font-weight:700"><span>মোট জমাকৃত টাকা</span><b style="color:var(--ok)">'+s.pay+' ৳</b></div>'
       +'<div class="row"><span>মিল খরচ (Meals)</span><b>'+s.ml+'</b></div>'
       +'<div class="row"><span>মিল সংখ্যা (F/N/D)</span><b>'+mc(b,ms)+'</b></div>'
       +'<div class="sec">বিল (খালার বেতন, ওয়াইফাই)<em class="chip '+(s.bl.length?'ok':'')+'">'+(s.bl.length?'যোগ হয়েছে':'এখনো যোগ হয়নি')+'</em></div>'+t(s.bl)
@@ -873,7 +875,7 @@ function drawM(){
 function setM(id,m){var d=effD();D.C.push({b:id,f:d,m:m,t:Date.now()});if(save()){bgt();toast(dfmt(d)+' থেকে কার্যকর — সেভ হয়েছে')}}
 
 function vMore(){
-  var S=[['pay','টাকা জমা'],['chg','বিল / এক্সট্রা'],['bor','বর্ডার'],['rat','স্পেশাল রেট'],['set','সেটিং'],['bak','ব্যাকআপ']];
+  var S=[['pay','টাকা জমা'],['chg','বিল / এক্সট্রা'],['bor','বর্ডার'],['rat','ফিস্ট মিল রেট'],['set','সেটিং'],['bak','ব্যাকআপ']];
   if(isSuper())S.unshift(['mgr','👑 ম্যানেজার']);
   $('#main').innerHTML='<div class="pills">'+S.map(function(s){return '<button class="'+(SUB===s[0]?'on':'')+'" onclick="SUB=\''+s[0]+'\';vMore()">'+s[1]+'</button>'}).join('')+'</div><div id="sub"></div>';
   if(SUB==='pay')sPay();
@@ -1186,10 +1188,12 @@ function sBor(){
     }).join('');
     return '<div class="mitem"><div class="info"><b>'+esc(nm(b))+' <small class="mute" style="font-weight:500">রুম '+b.r+'</small></b>'
       +(b.bt!=null?'<small>ব্যাচ '+b.bt+'</small>':'')
+      +(b.ph?'<small class="chip">📱 '+esc(b.ph)+'</small>':'')
       +(b.j?'<small class="chip">যোগ: '+dfmt(b.j)+'</small>':'')
       +(b.l?'<small class="chip '+(left?'warn':'')+'">'+(left?'বিদায়':'শেষ')+': '+dfmt(b.l)+'</small>':'')
       +offs
       +'</div><div class="acts">'
+      +(!b.l?'<button class="btn g sm" style="margin:0" onclick="openPh(\''+b.id+'\')">'+(b.ph?'নম্বর বদলান':'মোবাইল নম্বর যোগ করুন')+'</button>':'')
       +(!b.l?'<button class="btn g sm" style="margin:0" onclick="openOff(\''+b.id+'\')">অস্থায়ী ভাবে সরান</button>':'')
       +(!b.l?'<button class="btn r sm" style="margin:0" onclick="permRemoveBorder(\''+b.id+'\')">স্থায়ী ভাবে সরান</button>':'')
       +'</div></div>';
@@ -1198,6 +1202,7 @@ function sBor(){
     +'<label>নাম</label><input id="bn" placeholder="পূর্ণ নাম">'
     +'<label>রুম</label><input id="br" type="number" inputmode="numeric" placeholder="রুম নম্বর">'
     +'<label>ব্যাচ (ঐচ্ছিক)</label><input id="bb" type="number" inputmode="numeric" placeholder="ব্যাচ">'
+    +'<label>মোবাইল নম্বর (11 digits, starting with 01)</label><input id="bph" type="tel" inputmode="numeric" maxlength="11" placeholder="01XXXXXXXXX">'
     +'<button class="btn" onclick="addBorder()">যোগ করুন</button></div>'
     +'<div class="card"><h2>সব বর্ডার <small>'+D.B.length+' জন</small></h2>'
     +'<div class="hint"><b>স্থায়ী ভাবে সরান:</b> ভবিষ্যতে আর হিসাবে আসবেন না, পুরোনো তথ্য থেকে যাবে। <b>অস্থায়ী ভাবে সরান:</b> কোন মাস থেকে কোন মাস পর্যন্ত অনুপস্থিত থাকবেন তা দিন; শেষ মাস না দিলে অনির্দিষ্ট কালের জন্য সরানো হবে।</div>'
@@ -1209,14 +1214,34 @@ function addBorder(){
   var n=$('#bn').value.trim();
   var r=+$('#br').value;
   var bt=$('#bb').value===''?null:+$('#bb').value;
+  var ph=normPh($('#bph').value);
   if(!n)return toast('নাম দিন');
   if(!r||r<=0)return toast('সঠিক রুম নম্বর দিন');
+  if(ph&&!phOk(ph))return toast('সঠিক মোবাইল নম্বর দিন (11 digits, starting with 01)');
   if(D.B.find(function(b){return b.n===n&&!b.l}))return toast('এই নামে ইতিমধ্যে বর্ডার আছেন');
   var newB={id:'b'+uid(),n:n,r:r,bt:bt};
+  if(ph)newB.ph=ph;
   D.B.push(newB);
   if(save()){toast(n+' যোগ হয়েছেন');sBor()}
 }
 
+function openPh(id){
+  var b=D.B.find(function(x){return x.id===id});if(!b)return;
+  $('#md').innerHTML='<div class="modal" onclick="if(event.target===this)closeMd()"><div>'
+    +'<h2>মোবাইল নম্বর</h2>'
+    +'<p class="mute" style="font-size:13px;margin:0 0 6px">'+esc(nm(b))+' — নম্বরটি ব্যক্তিগত খরচ ট্যাবে দেখাবে।</p>'
+    +'<label>মোবাইল নম্বর (11 digits, starting with 01)</label><input id="phv" type="tel" inputmode="numeric" maxlength="11" placeholder="01XXXXXXXXX" value="'+esc(b.ph||'')+'">'
+    +'<button class="btn" onclick="savePh(\''+id+'\')">সেভ করুন</button>'
+    +'<button class="btn g" onclick="closeMd()">বাতিল</button>'
+    +'</div></div>';
+}
+function savePh(id){
+  var b=D.B.find(function(x){return x.id===id});if(!b)return;
+  var ph=normPh($('#phv').value);
+  if(!phOk(ph))return toast('সঠিক মোবাইল নম্বর দিন (11 digits, starting with 01)');
+  b.ph=ph;
+  if(save()){closeMd();toast('মোবাইল নম্বর সেভ হয়েছে');sBor()}
+}
 function openOff(id){
   var b=D.B.find(function(x){return x.id===id});if(!b)return;
   $('#md').innerHTML='<div class="modal" onclick="if(event.target===this)closeMd()"><div>'
@@ -1433,13 +1458,13 @@ function sRat(){
     var bits=[r.F!=null?'F:'+r.F:'',r.N!=null?'N:'+r.N:'',r.D!=null?'D:'+r.D:''].filter(Boolean).join(' ');
     return '<div class="row"><span>'+dfmt(r.day)+' · '+(b?esc(nm(b)):'সবাই')+'<em class="chip">'+bits+'</em></span><a href="#" onclick="delRate(\''+r.id+'\');return false">✕</a></div>';
   }).join('');
-  $('#sub').innerHTML='<div class="card"><h2>স্পেশাল রেট</h2><p class="mute" style="font-size:13px;margin:0 0 6px">নির্দিষ্ট দিনের জন্য মিলের রেট বদলাতে ব্যবহার করুন। এই রেট সবসময় সবার জন্য প্রযোজ্য হবে।</p>'
+  $('#sub').innerHTML='<div class="card"><h2>ফিস্ট মিল রেট</h2><p class="mute" style="font-size:13px;margin:0 0 6px">নির্দিষ্ট দিনের জন্য মিলের রেট বদলাতে ব্যবহার করুন। এই রেট সবসময় সবার জন্য প্রযোজ্য হবে।</p>'
     +'<label>তারিখ</label>'+dInp('rd',today())+''
     +'<div style="display:flex;gap:8px"><div style="flex:1"><label>F (৳)</label><input id="rF" type="number" min="0"></div>'
     +'<div style="flex:1"><label>N (৳)</label><input id="rN" type="number" min="0"></div>'
     +'<div style="flex:1"><label>D (৳)</label><input id="rD" type="number" min="0"></div></div>'
     +'<button class="btn" onclick="addRate()">সেভ করুন</button></div>'
-    +'<div class="card"><h2>বর্তমান স্পেশাল রেট</h2>'+(rows||'<span class="mute">কিছু নেই</span>')+'</div>';
+    +'<div class="card"><h2>বর্তমান ফিস্ট মিল রেট</h2>'+(rows||'<span class="mute">কিছু নেই</span>')+'</div>';
 }
 function addRate(){
   var d=$('#rd').value;if(!d)return toast('তারিখ দিন');
@@ -1464,7 +1489,7 @@ function budPrev(){
   set('exN','উদাহরণ: একজনের 10 দিন N মিল = <b>'+(10*N)+' ৳</b>');
   set('exD','উদাহরণ: একজনের 10 দিন D মিল = <b>'+(10*Dd)+' ৳</b>');
   set('exK','এখন '+kh+' জন খালা × F ('+F+' ৳) = <b>'+(kh*F)+' ৳</b> প্রতিদিনের বাজেটে যোগ হচ্ছে।');
-  set('budp','<b>আজকের বাজেট এই রেটে ('+nfmt(d)+')</b><br>F: '+nf+' জন × '+F+' = '+(nf*F)+' ৳<br>N: '+nn+' জন × '+N+' = '+(nn*N)+' ৳<br>D: '+nd+' জন × '+Dd+' = '+(nd*Dd)+' ৳<br>খালা: '+kh+' জন × '+F+' = '+(kh*F)+' ৳<br>মোট বাজেট = <b>'+tot+' ৳</b><span class="ex">আজ স্পেশাল রেট দেওয়া থাকলে আসল বাজেট এর থেকে আলাদা হতে পারে।</span>');
+  set('budp','<b>আজকের বাজেট এই রেটে ('+nfmt(d)+')</b><br>F: '+nf+' জন × '+F+' = '+(nf*F)+' ৳<br>N: '+nn+' জন × '+N+' = '+(nn*N)+' ৳<br>D: '+nd+' জন × '+Dd+' = '+(nd*Dd)+' ৳<br>খালা: '+kh+' জন × '+F+' = '+(kh*F)+' ৳<br>মোট বাজেট = <b>'+tot+' ৳</b><span class="ex">আজ ফিস্ট মিল রেট দেওয়া থাকলে আসল বাজেট এর থেকে আলাদা হতে পারে।</span>');
 }
 function cutPrev(){
   var c=$('#scut_h')?tVal('scut'):'17:00';
@@ -1478,9 +1503,9 @@ function sSet(){
   $('#sub').innerHTML='<div class="card"><h2>ডিফল্ট রেট</h2>'
     +'<div class="hint"><b>এই সেটিংগুলো কীভাবে কাজ করে</b><ul>'
     +'<li>বর্ডারের মোড (F / N / D) অনুযায়ী প্রতিদিন এই রেট মিল খরচে কাটে। মোড X (মিল বন্ধ) হলে সেদিনের খরচ 0 ৳।</li>'
-    +'<li>কোনো দিনের জন্য <b>স্পেশাল রেট</b> দেওয়া থাকলে শুধু সেই দিন ডিফল্টের বদলে স্পেশাল রেট বসে।</li>'
+    +'<li>কোনো দিনের জন্য <b>ফিস্ট মিল রেট</b> দেওয়া থাকলে শুধু সেই দিন ডিফল্টের বদলে ফিস্ট মিল রেট বসে।</li>'
     +'<li>সকাল একা কখনো বন্ধ করা যায় না, তাই N ও D দুটোতেই সকাল ধরা আছে।</li>'
-    +'<li><b>সাবধান:</b> ডিফল্ট রেট বদলালে আগের দিন ও আগের মাসের হিসাবও নতুন রেটে আবার হিসাব হবে। মাসের মাঝে কয়েকদিনের জন্য আলাদা রেট লাগলে স্পেশাল রেট ব্যবহার করুন।</li></ul></div>'
+    +'<li><b>সাবধান:</b> ডিফল্ট রেট বদলালে আগের দিন ও আগের মাসের হিসাবও নতুন রেটে আবার হিসাব হবে। মাসের মাঝে কয়েকদিনের জন্য আলাদা রেট লাগলে ফিস্ট মিল রেট ব্যবহার করুন।</li></ul></div>'
 
     +'<label>F — পূর্ণ মিল (৳ প্রতিদিন)</label><input id="sF" type="number" min="0" value="'+(s.F||0)+'" oninput="budPrev()">'
     +'<div class="hint"><b>সকাল + দুপুর + রাত, তিন বেলাই।</b> যার মোড F তার প্রতিদিন এই রেট কাটে। খালার (+1) মিলও এই F রেটেই ধরা হয়। আজকের বাজারের <b>রাত</b>, <b>সকাল</b> ও <b>দুপুর</b> তিনটি সংখ্যাতেই F গোনা হয়।<span class="ex" id="exF"></span></div>'
