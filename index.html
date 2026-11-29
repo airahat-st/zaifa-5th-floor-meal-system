@@ -1198,8 +1198,6 @@ function sBor(){
     +'<label>নাম</label><input id="bn" placeholder="পূর্ণ নাম">'
     +'<label>রুম</label><input id="br" type="number" inputmode="numeric" placeholder="রুম নম্বর">'
     +'<label>ব্যাচ (ঐচ্ছিক)</label><input id="bb" type="number" inputmode="numeric" placeholder="ব্যাচ">'
-    +'<label>কখন থেকে</label><select id="bdur" onchange="$(\'#bmonth\').style.display=this.value==\'month\'?\'block\':\'none\'"><option value="perm">স্থায়ীভাবে</option><option value="month">শুধু নির্দিষ্ট মাসের জন্য</option></select>'
-    +'<div id="bmonth" style="display:none"><label>মাস</label><input id="bm" type="month" value="'+today().slice(0,7)+'"></div>'
     +'<button class="btn" onclick="addBorder()">যোগ করুন</button></div>'
     +'<div class="card"><h2>সব বর্ডার <small>'+D.B.length+' জন</small></h2>'
     +'<div class="hint"><b>স্থায়ী ভাবে সরান:</b> ভবিষ্যতে আর হিসাবে আসবেন না, পুরোনো তথ্য থেকে যাবে। <b>অস্থায়ী ভাবে সরান:</b> কোন মাস থেকে কোন মাস পর্যন্ত অনুপস্থিত থাকবেন তা দিন; শেষ মাস না দিলে অনির্দিষ্ট কালের জন্য সরানো হবে।</div>'
@@ -1211,19 +1209,12 @@ function addBorder(){
   var n=$('#bn').value.trim();
   var r=+$('#br').value;
   var bt=$('#bb').value===''?null:+$('#bb').value;
-  var dur=$('#bdur').value;
   if(!n)return toast('নাম দিন');
   if(!r||r<=0)return toast('সঠিক রুম নম্বর দিন');
   if(D.B.find(function(b){return b.n===n&&!b.l}))return toast('এই নামে ইতিমধ্যে বর্ডার আছেন');
   var newB={id:'b'+uid(),n:n,r:r,bt:bt};
-  if(dur==='month'){
-    var mo=$('#bm').value;
-    if(!mo)return toast('মাস দিন');
-    newB.j=mo+'-01';
-    newB.l=mend(mo+'-01');
-  }
   D.B.push(newB);
-  if(save()){toast(n+(dur==='month'?' নির্দিষ্ট মাসের জন্য যোগ হয়েছেন':' যোগ হয়েছেন'));sBor()}
+  if(save()){toast(n+' যোগ হয়েছেন');sBor()}
 }
 
 function openOff(id){
