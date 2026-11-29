@@ -157,7 +157,7 @@ a{color:var(--acc);text-decoration:none;font-weight:600}
 .stile{padding:11px 6px;border-radius:16px;background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.85);text-align:center}
 .stile b{display:block;font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums}
 .stile small{display:block;font-size:11px;color:var(--mut);margin-top:2px}
-.sgrid{display:grid;grid-template-columns:50px 1fr 1.2fr 1fr;gap:6px;align-items:center;padding:9px 6px;border-bottom:1px solid rgba(30,50,120,.08)}
+.sgrid{display:grid;grid-template-columns:40px 1.25fr 1fr 1fr .95fr;gap:4px;align-items:center;padding:9px 6px;border-bottom:1px solid rgba(30,50,120,.08)}
 .sgrid:last-child{border-bottom:0}
 .sgrid.h{font-size:11px;font-weight:700;color:var(--mut);padding-top:2px}
 .sgrid.td{background:rgba(37,99,235,.09);border-radius:12px;border-bottom-color:transparent}
@@ -1299,24 +1299,25 @@ function vSum(){
     var xs=D.G.filter(function(g){return g.k==='e'&&g.st==='added'&&g.date===d});
     var xt=0;xs.forEach(function(g){Object.keys(g.al||{}).forEach(function(k){xt+=+g.al[k]||0})});
     var z=D.Z[d]||{},bb=D.B.find(function(x){return x.id===z.by});
-    var meals=live?cc.n+cc.m+cc.u:0,mcost=0;
-    if(live){D.B.forEach(function(b){mcost+=rate(b,d,modeOn(b,d))});tb+=cc.sug;tm+=meals;tmc+=mcost}
+    var meals=live?cc.n+cc.m+cc.u:0,mcost=0,fc=0,nc=0,dc=0;
+    if(live){D.B.forEach(function(b){var md=modeOn(b,d);mcost+=rate(b,d,md);if(md==='F')fc++;else if(md==='N')nc++;else if(md==='D')dc++});tb+=cc.sug;tm+=meals;tmc+=mcost}
     tx+=xt;
     var cls='sgrid'+(d===td?' td':'')+(d>td?' fu':'');
     rows+='<div class="'+cls+'">'
       +'<div class="d"><b>'+(+d.slice(8))+'</b><small>'+wd(d).replace('বার','')+'</small></div>'
+      +'<div class="c"><b>'+(live?fc+'F,'+nc+'N,'+dc+'D':'—')+'</b></div>'
       +'<div class="c"><b>'+(live?cc.sug+' ৳':'—')+'</b>'+(live&&bb?'<small>'+esc(nm(bb,mv))+'</small>':'')+'</div>'
-      +'<div class="c"><b>'+(live?mcost+' ৳':'—')+'</b>'+(live?'<small>'+meals+' মিল<br>স '+cc.m+' · দু '+cc.u+' · রা '+cc.n+'</small>':'')+'</div>'
+      +'<div class="c"><b>'+(live?mcost+' ৳':'—')+'</b>'+(live?'<small>'+meals+' মিল</small>':'')+'</div>'
       +'<div class="c ex"><b>'+(xt?xt+' ৳':'—')+'</b>'+(xs.length?'<small>'+xs.map(function(g){return esc(g.lb)}).join(', ')+'</small>':'')+'</div>'
       +'</div>';
   }
   $('#main').innerHTML='<div class="card"><h2>মাসিক সারাংশ<small>'+mfmt(ms)+'</small></h2>'
     +'<input type="month" id="sm" value="'+mv+'" min="'+START_MONTH+'" max="'+curM()+'" onchange="vSum()">'
-    +'<div class="stiles"><div class="stile"><b>'+tb+' ৳</b><small>মোট বাজার খরচ</small></div>'
+    +'<div class="stiles"><div class="stile"><b>'+tb+' ৳</b><small>মোট মিলের বাজেট</small></div>'
     +'<div class="stile"><b>'+tmc+' ৳</b><small>মোট মিলের খরচ ('+tm+' মিল)</small></div>'
     +'<div class="stile"><b>'+tx+' ৳</b><small>মোট এক্সট্রা খরচ হয়েছে</small></div></div>'
-    +'<div class="hint"><b>বাজার খরচ</b> = ওই দিনের বাজেট (বর্ডারের মিল রেট + খালা)। <b>মিলের খরচ</b> = সব বর্ডারের মিল রেটের যোগফল, নিচে মিলের সংখ্যা (স = সকাল, দু = দুপুর, রা = রাত)। <b>এক্সট্রা খরচ হয়েছে</b> = ওই তারিখের অ্যাড করা এক্সট্রা খরচ।</div></div>'
-    +'<div class="card" style="padding:10px 8px"><div class="sgrid h"><span>তারিখ</span><span>বাজার খরচ</span><span>মিলের খরচ</span><span>এক্সট্রা খরচ হয়েছে</span></div>'+rows+'</div>';
+    +'<div class="hint"><b>মিল চলেছে</b> = ওই দিন কতজনের কোন মিল চলেছে (F = Full, N = Night, D = Day)। <b>মিলের বাজেট</b> = ওই দিনের বাজেট (বর্ডারের মিল রেট + খালা)। <b>মিলের খরচ</b> = সব বর্ডারের মিল রেটের যোগফল, নিচে মোট মিলের সংখ্যা (সকাল + দুপুর + রাত)। <b>এক্সট্রা খরচ হয়েছে</b> = ওই তারিখের অ্যাড করা এক্সট্রা খরচ।</div></div>'
+    +'<div class="card" style="padding:10px 8px"><div class="sgrid h"><span>তারিখ</span><span>মিল চলেছে</span><span>মিলের বাজেট</span><span>মিলের খরচ</span><span>এক্সট্রা খরচ হয়েছে</span></div>'+rows+'</div>';
 }
 function rosRefresh(){if(T==='ros')vRos()}
 function vRos(){$('#main').innerHTML=rosHtml()}
