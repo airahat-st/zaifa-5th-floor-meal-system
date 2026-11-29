@@ -1463,7 +1463,7 @@ function vSum(){
     +'<div class="stile"><b>'+tx+' ৳</b><small>মোট এক্সট্রা খরচ হয়েছে</small></div>'
     +'<div class="stile"><b>'+tbl+' ৳</b><small>মোট বিল (খালা, ওয়াইফাই)</small></div>'
     +'<div class="stile"><b>'+tt+' ৳</b><small>মোট খরচ (বাজেট + এক্সট্রা + বিল)</small></div></div>'
-    +'<div class="hint"><b>মিল চলেছে</b> = ওই দিন কার কোন মিল চলেছে (F = Full, N = Night, D = Day)। <b>মিলের বাজেট</b> = ওই দিনের সবার মোট মিল খরচ (মিল সংখ্যা × রেট, খালাসহ), ব্যক্তিগত নয়। <b>মোট খরচ</b> = মিলের বাজেট + এক্সট্রা + বিল। <b>এক্সট্রা</b> ও <b>বিল</b> = ওই তারিখে বর্ডারদের হিসাব থেকে কাটা টাকা; কোনটি কত, তা প্রতিদিনের নিচের নোটে আছে।</div></div>'
+    +'<div class="hint"><b>মিল চলেছে</b> = ওই দিন কোন বেলায় কতটি মিল চলেছে।<br><b>মিলের বাজেট</b> = ওই দিনের সবার মোট মিল খরচ।<br><b>এক্সট্রা খরচ</b> ও <b>বিল</b> = ওই তারিখে বর্ডারদের হিসাব থেকে কত টাকা কাটা হয়েছে।<br><b>মোট খরচ</b> = মিলের বাজেট + এক্সট্রা খরচ + বিল।</div></div>'
     +'<div class="card" style="padding:10px 8px"><div class="sgrid h"><span>তারিখ</span><span>মিল চলেছে</span><span>মিলের বাজেট</span><span>এক্সট্রা খরচ হয়েছে</span><span>বিল (খালা, ওয়াইফাই)</span><span>মোট খরচ</span></div>'+rows+'</div>';
 }
 
@@ -1591,31 +1591,13 @@ function sSet(){
   var s=D.s;
   $('#sub').innerHTML='<div class="card"><h2>ডিফল্ট রেট</h2>'
     +'<div class="hint">বর্ডারের মোড (F / N / D) অনুযায়ী প্রতিদিন এই রেট কাটে; X হলে 0 ৳। ফিস্ট মিল রেট থাকলে সেদিন সেটিই বসে। <b>সাবধান:</b> রেট বদলালে আগের দিন ও মাসের হিসাবও নতুন রেটে হবে।</div>'
-
     +'<label>F — পূর্ণ মিল (৳ প্রতিদিন)</label><input id="sF" type="number" min="0" value="'+(s.F||0)+'" oninput="budPrev()">'
-    +'<div class="hint">সকাল + দুপুর + রাত। খালার মিলও F রেটে ধরা হয়।<span class="ex" id="exF"></span></div>'
-
     +'<label>N — রাত হাফ (৳ প্রতিদিন)</label><input id="sN" type="number" min="0" value="'+(s.N||0)+'" oninput="budPrev()">'
-    +'<div class="hint">সকাল + রাত (দুপুর বাদ)।<span class="ex" id="exN"></span></div>'
-
     +'<label>D — দুপুর হাফ (৳ প্রতিদিন)</label><input id="sD" type="number" min="0" value="'+(s.D||0)+'" oninput="budPrev()">'
-    +'<div class="hint">সকাল + দুপুর (রাত বাদ)।<span class="ex" id="exD"></span></div>'
-
     +'<label>খালা সংখ্যা</label><input id="skh" type="number" min="0" value="'+(s.kh||0)+'" oninput="budPrev()">'
-    +'<div class="hint">প্রতি বেলায় ধরা খালার সংখ্যা। F রেটে দৈনিক বাজেটে যোগ হয়, কোনো বর্ডারের ব্যালেন্স থেকে কাটে না।<span class="ex" id="exK"></span></div>'
-
-    +'<div class="hint" id="budp"></div>'
-
     +'<label>কাটঅফ সময়</label>'+tInp('scut',s.cut||'17:00','cutPrev()')
-    +'<div class="hint">মিল সেট ট্যাবে F / N / D / X বদলানোর শেষ সময় (ঢাকা সময়)। কাটঅফের আগে বদলালে আজ থেকে, পরে বদলালে আগামীকাল থেকে কার্যকর। আগের তারিখে বদলানো যায় না।'
-    +'<span class="ex" id="cutprev"></span></div>'
-    +'<button class="btn" onclick="saveSet()">সেভ করুন</button></div>'
-
-    +'<div class="card"><h2>ডিফল্ট ম্যানেজার</h2>'
-    +'<div class="hint">যে মাসে কোনো ম্যানেজার সেট নেই, শুধু সেই মাসে এটি দেখায় (\"ভাই\" + ব্যাচ '+SUPER_BATCH+')।</div>'
-    +'<label>নাম</label><input id="smn" value="'+esc(s.mgrName||'')+'">'
-    +'<label>মোবাইল</label><input id="smp" value="'+esc(s.mgrPhone||'')+'">'
-    +'<button class="btn" onclick="saveMgrInfo()">সেভ করুন</button></div>';
+    +'<div class="hint">মিল সেট ট্যাবে F / N / D / X বদলানোর শেষ সময়। কাটঅফের আগে বদলালে আজ থেকে, পরে বদলালে আগামীকাল থেকে কার্যকর। আগের তারিখে বদলানো যায় না।</div>'
+    +'<button class="btn" onclick="saveSet()">সেভ করুন</button></div>';
   budPrev();cutPrev();
 }
 function saveSet(){
@@ -1626,12 +1608,6 @@ function saveSet(){
   D.s.cut=tVal('scut');
   if(save())toast('সেটিং সেভ হয়েছে');
 }
-function saveMgrInfo(){
-  D.s.mgrName=$('#smn').value.trim();
-  D.s.mgrPhone=$('#smp').value.trim();
-  if(save())toast('ম্যানেজার তথ্য সেভ হয়েছে');
-}
-
 /* RECONSTRUCTED: backup panel */
 function sBak(){
   $('#sub').innerHTML='<div class="card"><h2>ব্যাকআপ</h2>'
