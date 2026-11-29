@@ -12,7 +12,9 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%BD%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <title>জাইফা ছাত্রাবাস মিল সিস্টেম</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap"></noscript>
 <style>
 :root{--ink:#141a26;--mut:#6a7487;--ok:#0f9d6e;--bad:#e5484d;--acc:#0a7cff;--acc2:#5b6cff;--glass:rgba(255,255,255,.52);--line:rgba(255,255,255,.72);--hair:rgba(20,26,38,.08);--sh:0 10px 34px rgba(58,70,140,.12),0 1px 3px rgba(58,70,140,.06);--spec:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -261,24 +263,12 @@ nav .ind{top:8px;bottom:8px;left:8px;width:calc((100% - 16px)/var(--n,4));border
 nav.press .ind{background:rgba(255,255,255,.2);backdrop-filter:blur(0) saturate(260%) brightness(1.28);-webkit-backdrop-filter:blur(0) saturate(260%) brightness(1.28);box-shadow:var(--lg-edge),inset 0 0 0 1.5px rgba(255,255,255,.55),0 16px 34px rgba(40,70,160,.34),0 0 0 6px rgba(255,255,255,.14)}
 nav.drag .ind{transform:translateX(var(--px,0px))}
 
-/* real edge refraction (Chromium); other browsers keep the fallback above */
-@supports (backdrop-filter:url(#lgNav)){
-  nav::before{backdrop-filter:blur(6px) url(#lgNav) saturate(210%) brightness(1.1)}
-  nav .ind{backdrop-filter:url(#lgBub) saturate(230%) brightness(1.2)}
-  nav.press .ind{backdrop-filter:url(#lgBub) saturate(260%) brightness(1.28)}
-  #main>.card:nth-child(-n+3){backdrop-filter:blur(8px) url(#lgCard) saturate(190%) brightness(1.08)}
-}
 
 @media (prefers-reduced-transparency:reduce){.card,nav,.pills,.modal>div{background:rgba(255,255,255,.9)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true" focusable="false"><defs>
-<filter id="lgNav" x="0" y="0" width="1" height="1" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB"><feImage href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='460' height='72'><defs><linearGradient id='a' x1='0' x2='1'><stop offset='0' stop-color='rgb(255,128,128)'/><stop offset='1' stop-color='rgb(255,128,128)' stop-opacity='0'/></linearGradient><linearGradient id='b' x1='1' x2='0'><stop offset='0' stop-color='rgb(0,128,128)'/><stop offset='1' stop-color='rgb(0,128,128)' stop-opacity='0'/></linearGradient><linearGradient id='c' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='rgb(128,255,128)'/><stop offset='1' stop-color='rgb(128,255,128)' stop-opacity='0'/></linearGradient><linearGradient id='d' x1='0' y1='1' x2='0' y2='0'><stop offset='0' stop-color='rgb(128,0,128)'/><stop offset='1' stop-color='rgb(128,0,128)' stop-opacity='0'/></linearGradient></defs><rect width='460' height='72' fill='rgb(128,128,128)'/><rect width='34' height='72' fill='url(%23a)'/><rect x='426' width='34' height='72' fill='url(%23b)'/><rect width='460' height='26' fill='url(%23c)'/><rect y='46' width='460' height='26' fill='url(%23d)'/></svg>" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale=".07" xChannelSelector="R" yChannelSelector="G"/></filter>
-<filter id="lgBub" x="0" y="0" width="1" height="1" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB"><feImage href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='92' height='60'><defs><linearGradient id='a' x1='0' x2='1'><stop offset='0' stop-color='rgb(255,128,128)'/><stop offset='1' stop-color='rgb(255,128,128)' stop-opacity='0'/></linearGradient><linearGradient id='b' x1='1' x2='0'><stop offset='0' stop-color='rgb(0,128,128)'/><stop offset='1' stop-color='rgb(0,128,128)' stop-opacity='0'/></linearGradient><linearGradient id='c' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='rgb(128,255,128)'/><stop offset='1' stop-color='rgb(128,255,128)' stop-opacity='0'/></linearGradient><linearGradient id='d' x1='0' y1='1' x2='0' y2='0'><stop offset='0' stop-color='rgb(128,0,128)'/><stop offset='1' stop-color='rgb(128,0,128)' stop-opacity='0'/></linearGradient></defs><rect width='92' height='60' fill='rgb(128,128,128)'/><rect width='30' height='60' fill='url(%23a)'/><rect x='62' width='30' height='60' fill='url(%23b)'/><rect width='92' height='24' fill='url(%23c)'/><rect y='36' width='92' height='24' fill='url(%23d)'/></svg>" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale=".28" xChannelSelector="R" yChannelSelector="G"/></filter>
-<filter id="lgCard" x="0" y="0" width="1" height="1" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB"><feImage href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='200'><defs><linearGradient id='a' x1='0' x2='1'><stop offset='0' stop-color='rgb(255,128,128)'/><stop offset='1' stop-color='rgb(255,128,128)' stop-opacity='0'/></linearGradient><linearGradient id='b' x1='1' x2='0'><stop offset='0' stop-color='rgb(0,128,128)'/><stop offset='1' stop-color='rgb(0,128,128)' stop-opacity='0'/></linearGradient><linearGradient id='c' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='rgb(128,255,128)'/><stop offset='1' stop-color='rgb(128,255,128)' stop-opacity='0'/></linearGradient><linearGradient id='d' x1='0' y1='1' x2='0' y2='0'><stop offset='0' stop-color='rgb(128,0,128)'/><stop offset='1' stop-color='rgb(128,0,128)' stop-opacity='0'/></linearGradient></defs><rect width='300' height='200' fill='rgb(128,128,128)'/><rect width='26' height='200' fill='url(%23a)'/><rect x='274' width='26' height='200' fill='url(%23b)'/><rect width='300' height='26' fill='url(%23c)'/><rect y='174' width='300' height='26' fill='url(%23d)'/></svg>" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale=".06" xChannelSelector="R" yChannelSelector="G"/></filter>
-</defs></svg>
 <h1>
   <span class="t1">জাইফা ছাত্রাবাস ৫ম তলা</span>
   <span class="t2">মিল সিস্টেম</span>
@@ -484,7 +474,7 @@ async function getToken(){
 }
 
 var lastCloud='',lastGood='';
-async function pushCloud(clean){
+async function pushCloud(clean,rawIn){
   var tok=await getToken();
   if(!tok){
     setSync('err','শুধু দেখার মোড');
@@ -492,7 +482,7 @@ async function pushCloud(clean){
     openLogin(true);
     return;
   }
-  var raw=JSON.stringify(clean);
+  var raw=rawIn||JSON.stringify(clean);
   lastCloud=raw;
   setSync('','সিঙ্ক হচ্ছে...');
   try{
@@ -512,9 +502,9 @@ async function pushCloud(clean){
 
 function save(){
   if(!isMgr()){openLogin(true);return false;}
-  var clean=JSON.parse(JSON.stringify(D));
-  try{var raw=JSON.stringify(clean);localStorage.setItem(KEY,raw);lastGood=raw}catch(e){toast('সেভ হয়নি! ব্যাকআপ নিন')}
-  pushCloud(clean);
+  var raw=JSON.stringify(D);
+  try{localStorage.setItem(KEY,raw);lastGood=raw}catch(e){toast('সেভ হয়নি! ব্যাকআপ নিন')}
+  pushCloud(null,raw);
   return true;
 }
 
@@ -527,10 +517,14 @@ function applyRemote(val){
   D=normalized;
   try{localStorage.setItem(KEY,raw)}catch(e){}
   var ae=document.activeElement;
-  if(!ae||['INPUT','SELECT','TEXTAREA'].indexOf(ae.tagName)<0)view(true);
+  if(!ae||['INPUT','SELECT','TEXTAREA'].indexOf(ae.tagName)<0)schedView();
 }
+var _sv=0;
+function schedView(){if(_sv)return;_sv=requestAnimationFrame(function(){_sv=0;view(true)})}
 
-async function fetchCloud(){
+var _fcT=0;
+function fetchCloud(){clearTimeout(_fcT);_fcT=setTimeout(fetchCloudNow,150)}
+async function fetchCloudNow(){
   try{
     var r=await fetch(DB_URL);
     if(!r.ok)throw 0;
@@ -556,7 +550,8 @@ function initCloud(){
   document.addEventListener('visibilitychange',function(){if(!document.hidden)fetchCloud()});
 }
 
-function today(){return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Dhaka'})}
+var _tdV='',_tdT=0;
+function today(){var n=Date.now();if(_tdV&&n-_tdT<1000)return _tdV;_tdV=new Date(n).toLocaleDateString('en-CA',{timeZone:'Asia/Dhaka'});_tdT=n;return _tdV}
 function addDay(d,n){var x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)}
 function mend(d){return new Date(Date.UTC(+d.slice(0,4),+d.slice(5,7),0)).toISOString().slice(0,10)}
 function mbFor(mo){var h=D.s.mgrHistory&&D.s.mgrHistory[mo];return (h&&h.batch!=null&&!isNaN(+h.batch))?+h.batch:SUPER_BATCH}
@@ -650,7 +645,7 @@ function carryOf(b,mo){
 function glb(c){return c.k==='u'?'খালা বিল':c.lb}
 function sm(b,ms,noCarry){
   var to=mend(ms)<today()?mend(ms):today(),mo=ms.slice(0,7);var ml=0,h=[];
-  for(var d=ms;d<=to;d=addDay(d,1)){var x=modeOn(b,d);ml+=rate(b,d,x);h.push('<i class="m'+x+'">'+(+d.slice(8))+x+'</i>')}
+  for(var d=ms;d<=to;d=addDay(d,1)){var x=modeOn(b,d);ml+=rate(b,d,x);if(!noCarry)h.push('<i class="m'+x+'">'+(+d.slice(8))+x+'</i>')}
   var pay=0,pl=[];
   for(var i=0;i<D.P.length;i++){
     var p=D.P[i];
@@ -733,7 +728,12 @@ function bg(x,W,H){
   var rds=[[.1,.05,280,'rgba(91,140,255,.24)'],[.95,.3,260,'rgba(176,132,255,.2)'],[.85,.95,300,'rgba(255,142,184,.2)'],[.05,.9,260,'rgba(96,226,196,.18)']];
   rds.forEach(function(a){var rg=x.createRadialGradient(W*a[0],H*a[1],0,W*a[0],H*a[1],a[2]);rg.addColorStop(0,a[3]);rg.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=rg;x.fillRect(0,0,W,H)});
 }
-function ftr(x,W,y){x.textAlign='center';x.font=F(500,12);x.fillStyle='#8a94a6';x.fillText('জাইফা ছাত্রাবাস · তৈরি: '+dfmt(today()),W/2,y)}
+function ftr(x,W,y){x.textAlign='center';x.font=F(500,12);x.fillStyle='#8a94a6';x.fillText('জাইফা ছাত্রাবাস · Image Created On: '+imgStamp(),W/2,y)}
+function imgStamp(){
+  var n=new Date(),p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dhaka',hour:'numeric',minute:'2-digit',hour12:true,day:'2-digit',month:'long',year:'numeric'}).formatToParts(n),o={};
+  p.forEach(function(q){o[q.type]=q.value});
+  return o.hour+':'+o.minute+String(o.dayPeriod||'').toLowerCase().replace(/\./g,'')+', '+o.day+' '+o.month+' '+o.year;
+}
 function hHt(t2){var n=[].concat(t2).length;return 180+26*(n-1)}
 function hdr(x,W,t1,t2,month){
   var mt=mgrLine(month);
@@ -1376,6 +1376,7 @@ function rosHtml(){
   var ms=mv+'-01',e=mend(ms);
   var todayStr=today();
   var E=bzB().filter(function(b){return !isOff(b,mv)&&(!b.l||b.l>=ms)&&(!b.j||b.j<=e)});
+  var baseOpts=mgr?opts(E,null,mv):'';
   var dayRows=[];
   for(var d=ms;d<=e;d=addDay(d,1)){
     var z=D.Z[d]||{};
@@ -1392,7 +1393,7 @@ function rosHtml(){
     else if(isPast)cls+=' is-past';
     if(isFri)cls+=' is-fri';
     var who;
-    if(mgr){who='<select onchange="setBy(\''+d+'\',this.value)"><option value="">—</option>'+opts(E,z.by,mv)+'</select>'}
+    if(mgr){who='<select onchange="setBy(\''+d+'\',this.value)"><option value="">—</option>'+(z.by?baseOpts.replace('value="'+esc(z.by)+'" >',function(){return 'value="'+esc(z.by)+'" selected>'}):baseOpts)+'</select>'}
     else{who='<span class="who">'+(b?esc(nm(b,mv)):'<em class="mute">—</em>')+'</span>'}
     return '<div class="'+cls+'">'
       +'<div class="ros-date">'
@@ -1806,6 +1807,40 @@ nav{backdrop-filter:blur(10px) saturate(150%);-webkit-backdrop-filter:blur(10px)
 nav .ind{background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.5));box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(40,60,140,.18)}
 nav.press .ind{scale:1.06 1.1}
 nav button.on span{font-weight:700}
+
+/* ===== PERFORMANCE OVERRIDES =====
+   Biggest costs were: backdrop-filter on every card/pill/button, SVG-filter
+   backdrops, a 2nd animated full-screen layer, heavy 6-layer inset shadows,
+   and 30+ glass cards laid out/painted even when off-screen. */
+html{touch-action:manipulation}
+:root{--lg-edge:inset 1px 1px 1px -.5px #fff,inset -1px -1px 1px -.5px rgba(255,255,255,.8),inset 0 0 6px 3px rgba(255,255,255,.12)}
+body::before{inset:0;animation:none;transform:none}
+body::after{display:none}
+/* glass look without per-element backdrop blur (bg is a smooth gradient anyway) */
+.card,.pills,.btn.g,.btn.r,.sync,.mgrpill{backdrop-filter:none;-webkit-backdrop-filter:none}
+.card{background:linear-gradient(155deg,rgba(255,255,255,.66),rgba(255,255,255,.36) 55%,rgba(255,255,255,.52));box-shadow:var(--lg-edge),0 6px 18px rgba(40,55,130,.12)}
+.card::after{display:none}
+.pills{background:rgba(255,255,255,.5);box-shadow:var(--lg-edge),0 4px 14px rgba(40,55,130,.08)}
+.btn.g{background:rgba(255,255,255,.55)}
+.btn.r{background:rgba(255,226,228,.7)}
+.sync,.mgrpill{background:rgba(255,255,255,.62)}
+.cnt:not(.dk) div,.stile,.hint,.ros-stat{background:rgba(255,255,255,.42)}
+.ros-row{background:rgba(255,255,255,.46);box-shadow:var(--lg-edge)}
+.ros-row.is-today{background:linear-gradient(135deg,rgba(10,124,255,.2),rgba(255,255,255,.5))}
+h1 .t1{filter:none}
+/* skip layout+paint for cards that are off-screen (first 3 stay always-rendered) */
+#main>.card:nth-child(n+4),#sub>.card:nth-child(n+4){content-visibility:auto;contain-intrinsic-size:auto 320px}
+.ros-row{content-visibility:auto;contain-intrinsic-size:auto 58px}
+/* overlays: no full-screen blur while the sheet animates */
+.modal{background:rgba(20,26,45,.4);backdrop-filter:none;-webkit-backdrop-filter:none}
+.modal>div{background:rgba(250,251,255,.94);backdrop-filter:none;-webkit-backdrop-filter:none}
+#toast{background:rgba(24,30,48,.86);backdrop-filter:none;-webkit-backdrop-filter:none}
+/* tab bar: one light blur only; bubble is a plain translucent layer */
+nav::before{backdrop-filter:blur(8px) saturate(180%);-webkit-backdrop-filter:blur(8px) saturate(180%)}
+nav .ind,nav.press .ind{backdrop-filter:none;-webkit-backdrop-filter:none}
+nav .ind{background:rgba(255,255,255,.55);will-change:transform}
+nav.press .ind{background:rgba(255,255,255,.72)}
+.pills button{transition:background .2s,color .2s,box-shadow .2s}
 </style>
 
 <script>
