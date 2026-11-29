@@ -797,7 +797,7 @@ function buyerPng(d){
     var arr=[['n','রাত',c.n],['m','সকাল',c.m],['u','দুপুর',c.u]];
     arr.forEach(function(it,i){
       var k=it[0],l=it[1],n=it[2],tx=X+i*(tw+12),p='+'+c.kh;
-      card(x,tx,y,tw,TH,22);
+      tileShadow(x,tx,y,tw,TH,22,GD[k][1]);
       x.save();rr(x,tx,y,tw,TH,22);x.clip();
       var g=x.createLinearGradient(tx,y,tx+tw*.5,y+TH);g.addColorStop(0,GD[k][0]);g.addColorStop(1,GD[k][1]);x.fillStyle=g;x.fillRect(tx,y,tw,TH);
       var rg;
@@ -809,7 +809,7 @@ function buyerPng(d){
       }else{
         rg=x.createRadialGradient(tx+tw*.92,y-TH*.05,0,tx+tw*.92,y-TH*.05,tw*.7);rg.addColorStop(0,'rgba(255,255,255,.5)');rg.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=rg;x.fillRect(tx,y,tw,TH);
       }
-      x.restore();
+      x.restore();glassTile(x,tx,y,tw,TH,22);
       var IP={n:[['M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z',1],['M18.5 3.5v3M17 5h3',0]],
         m:[['M6 17a6 6 0 0 1 12 0',1],['M3 20h18M12 6.5v2M5.4 9.9l1.4 1.4M18.6 9.9l-1.4 1.4',0]],
         u:[['M16.2 12A4.2 4.2 0 1 1 7.8 12 4.2 4.2 0 0 1 16.2 12z',1],['M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4',0]]};
@@ -829,8 +829,9 @@ function buyerPng(d){
     var bl=[['আজকের বাজারের বাজেট',bud+' ৳','#ffffff','#141a26'],['টাকা দেওয়া হয়েছে',gi==null?'—':gi+' ৳','#f6f8fe','#141a26'],['ফেরত আসবে',ret==null?'—':ret+' ৳',null,'#fff']];
     bl.forEach(function(it,i){
       var l=it[0],v=it[1],bgc=it[2],vc=it[3],ry=y+i*58;
-      if(bgc)x.fillStyle=bgc;else{var g=x.createLinearGradient(X,0,X+CW,0);g.addColorStop(0,'#0f9d6e');g.addColorStop(1,'#2fd3a0');x.fillStyle=g}
-      x.fillRect(X,ry,CW,58);x.textAlign='left';x.font=F(600,17);x.fillStyle=bgc?'#6a7487':'rgba(255,255,255,.92)';x.fillText(l,X+22,ry+36);
+      if(bgc)x.fillStyle=(bgc==='#ffffff'?'rgba(255,255,255,.7)':'rgba(240,245,255,.45)');else{var g=x.createLinearGradient(X,0,X+CW,0);g.addColorStop(0,'#0f9d6e');g.addColorStop(1,'#2fd3a0');x.fillStyle=g}
+      x.fillRect(X,ry,CW,58);
+      x.textAlign='left';x.font=F(600,17);x.fillStyle=bgc?'#6a7487':'rgba(255,255,255,.92)';x.fillText(l,X+22,ry+36);
       x.textAlign='right';x.font=F(700,22);x.fillStyle=vc;x.fillText(v,X+CW-22,ry+37);
     });
     x.restore();ftr(x,W,y+174+34);
@@ -862,7 +863,7 @@ function vToday(){
     +'<div class="card"><div class="byhero"><div><small>আজকের বাজারকারী</small><b id="byname">'+(bb?esc(nm(bb)):'তালিকায় সেট নেই')+'</b></div></div>'
     +mgrBlock
     +'<div class="row"><span>আজকের বাজারের বাজেটঃ</span><b>'+c.sug+' ৳</b></div><div class="row"><span>ফেরত আসবেঃ</span><b id="rt">'+retText+'</b></div>'
-    +saveBtn+'<button class="btn g" onclick="saveZ(\''+d+'\',1)">বাজার তালিকার ছবি ডাউনলোড</button></div>';
+    +saveBtn+'<button class="btn g" onclick="saveZ(\''+d+'\',1)">আজকের বাজারের ছবি ডাউনলোড</button></div>';
   if(mgr)rt(c.sug);
 }
 function rt(b){
@@ -1841,6 +1842,11 @@ nav .ind,nav.press .ind{backdrop-filter:none;-webkit-backdrop-filter:none}
 nav .ind{background:rgba(255,255,255,.55);will-change:transform}
 nav.press .ind{background:rgba(255,255,255,.72)}
 .pills button{transition:background .2s,color .2s,box-shadow .2s}
+
+/* footer tab stays locked in place while sliding between tabs */
+nav{transform:translate3d(-50%,0,0);will-change:transform;transition:none}
+nav.press{transform:translate3d(-50%,0,0) scale(1.025,1)}
+#main{min-height:calc(100vh - 160px)}
 </style>
 
 <script>
@@ -1877,6 +1883,63 @@ function card(x,X,Y,W,H,r){
   rr(x,X+.6,Y+.6,W-1.2,H-1.2,Math.max(r-.5,2));x.lineWidth=1.2;x.strokeStyle=e;x.stroke();
   x.restore();
 }
+
+/* ---- Liquid glass for image tiles ---- */
+function tileShadow(x,X,Y,W,H,r,col){
+  x.save();x.shadowColor='rgba(28,38,112,.32)';x.shadowBlur=26;x.shadowOffsetY=12;
+  rr(x,X,Y,W,H,r);x.fillStyle=col;x.fill();x.restore();
+}
+/* same recipe as the website tiles: thin white rim, bright top-left edge, soft inner glow */
+function glassTile(x,X,Y,W,H,r){
+  x.save();rr(x,X,Y,W,H,r);x.clip();
+  x.shadowColor='rgba(255,255,255,.22)';x.shadowBlur=14;x.lineWidth=8;x.strokeStyle='rgba(255,255,255,.1)';
+  rr(x,X,Y,W,H,r);x.stroke();
+  x.restore();
+  x.save();
+  rr(x,X+.5,Y+.5,W-1,H-1,r-.5);x.lineWidth=1;x.strokeStyle='rgba(255,255,255,.3)';x.stroke();
+  var e=x.createLinearGradient(X,Y,X+W,Y+H);
+  e.addColorStop(0,'rgba(255,255,255,.95)');e.addColorStop(.3,'rgba(255,255,255,.28)');e.addColorStop(.7,'rgba(255,255,255,.12)');e.addColorStop(1,'rgba(255,255,255,.55)');
+  rr(x,X+1.2,Y+1.2,W-2.4,H-2.4,r-1.2);x.lineWidth=1.4;x.strokeStyle=e;x.stroke();
+  x.restore();
+}
+
+/* ---- Smooth, glass-friendly tab transition ----
+   Only opacity + transform are animated (GPU-composited), staggered per card,
+   so the glass layers never get a blur/filter animation and stay crisp & light. */
+(function(){
+  var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function idxOf(t){var a=tabList();for(var i=0;i<a.length;i++)if(a[i][0]===t)return i;return 0}
+  var pt=T,pIdx=idxOf(T),ps=SUB,inTab=false;
+  function play(els,dx,dy,dur){
+    if(calm)return;
+    var nv=document.querySelector('nav'),drag=nv&&nv.classList.contains('drag');
+    els.forEach(function(el,i){
+      if(!el.animate)return;
+      el.animate(
+        [{opacity:0,transform:'translate3d('+dx+'px,'+dy+'px,0) scale(.98)'},
+         {opacity:1,transform:'translate3d(0,0,0) scale(1)'}],
+        {duration:drag?340:dur,delay:Math.min(i,4)*(drag?24:38),easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});
+    });
+  }
+  var _v=view;
+  view=function(keep){
+    inTab=T!==pt;
+    var dir=1;
+    if(inTab){var ni=idxOf(T);dir=ni>=pIdx?1:-1;pIdx=ni;pt=T}
+    var r=_v.apply(this,arguments);
+    if(inTab){var m=document.getElementById('main');if(m)play([].slice.call(m.children,0,8),dir*12,8,420)}
+    inTab=false;
+    return r;
+  };
+  var _vm=vMore;
+  vMore=function(){
+    var prev=ps;ps=SUB;
+    var r=_vm.apply(this,arguments);
+    if(!inTab&&prev!==SUB){var s=document.getElementById('sub');if(s)play([].slice.call(s.children,0,8),0,8,340)}
+    return r;
+  };
+})();
+
 var _hdrG=hdr;
 hdr=function(x,W,t1,t2){
   var res=_hdrG.apply(this,arguments);
@@ -1893,6 +1956,7 @@ mk=function(W,H,draw,name){
     var fr=x.fillRect.bind(x);
     x.fillRect=function(a,b,c,d){
       var s=x.fillStyle;
+      var tileRow=d>=40&&d<=60&&c>=200;
       if(typeof s==='string'&&d>=40&&d<=60&&GLASS_RF[s.toLowerCase()])x.fillStyle=GLASS_RF[s.toLowerCase()];
       fr(a,b,c,d);
     };
