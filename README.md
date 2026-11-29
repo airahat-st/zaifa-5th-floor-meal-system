@@ -32,7 +32,7 @@ The whole app is one dependency-free `index.html`. There is no build step, no fr
 | **ব্যক্তিগত খরচ** | Each boarder's available balance, last month's remaining balance, every payment with its date, meal cost (F / N / D counts), bills and extra costs. A gridded summary image can be downloaded. |
 | **মিলের হিসাব** | Read-only view of every boarder's meal mode (F / N / D / X) for any date from the system start, with that day's meal counts and budget. |
 | **বাজারকারির তালিকা** | The current month's bazar duty roster, with an A4 image download. |
-| **মাসিক সারাংশ** | Day-by-day view of any month: **মিল চলেছে** (how many boarders ran F / N / D, e.g. `20F,2N,1D`), **মিলের বাজেট**, **এক্সট্রা খরচ হয়েছে** and **বিল (খালা, ওয়াইফাই)**, plus month totals. A note under each day says which item was charged and how much. |
+| **মাসিক সারাংশ** | Day-by-day view of any month: **মিল চলেছে** (how many boarders ran F / N / D, e.g. `20F,2N,1D`), **মিলের বাজেট**, **এক্সট্রা খরচ হয়েছে** and **বিল (খালা, ওয়াইফাই)**, and **মোট খরচ** (meal budget + extras + bills for that date), plus month totals. A note under each day says which item was charged and how much. |
 
 ### For managers
 
