@@ -732,7 +732,7 @@ function ftr(x,W,y){x.textAlign='center';x.font=F(500,12);x.fillStyle='#8a94a6';
 function imgStamp(){
   var n=new Date(),p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dhaka',hour:'numeric',minute:'2-digit',hour12:true,day:'2-digit',month:'long',year:'numeric'}).formatToParts(n),o={};
   p.forEach(function(q){o[q.type]=q.value});
-  return o.hour+':'+o.minute+String(o.dayPeriod||'').toLowerCase().replace(/\./g,'')+', '+o.day+' '+o.month+' '+o.year;
+  return String(o.hour).padStart(2,'0')+':'+o.minute+' '+String(o.dayPeriod||'').toLowerCase().replace(/\./g,'')+', '+o.day+' '+o.month+' '+o.year;
 }
 function hHt(t2){var n=[].concat(t2).length;return 180+26*(n-1)}
 function hdr(x,W,t1,t2,month){
