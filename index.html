@@ -555,7 +555,7 @@ function today(){var n=Date.now();if(_tdV&&n-_tdT<1000)return _tdV;_tdV=new Date
 function addDay(d,n){var x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)}
 function mend(d){return new Date(Date.UTC(+d.slice(0,4),+d.slice(5,7),0)).toISOString().slice(0,10)}
 function mbFor(mo){var h=D.s.mgrHistory&&D.s.mgrHistory[mo];return (h&&h.batch!=null&&!isNaN(+h.batch))?+h.batch:SUPER_BATCH}
-function nm(b,mo){return (b.bt!=null&&b.bt<mbFor(mo||today().slice(0,7)))?b.n+' ভাই':b.n}
+function nm(b,mo){return (b.bt!=null&&b.bt<mbFor(mo||today().slice(0,7)))?b.n+(String(b.n).trim()==='বন্ধন'?' দাদা':' ভাই'):b.n}
 function st(b){return b.j||'0000-01-01'}
 
 function normPh(v){return String(v||'').replace(/[০-৯]/g,function(c){return '০১২৩৪৫৬৭৮৯'.indexOf(c)}).replace(/[\s\-]/g,'')}
@@ -1617,13 +1617,29 @@ function sBak(){
     +'<input type="file" id="restoreFile" accept="application/json">'
     +'<button class="btn g" onclick="importJson()">পুনরুদ্ধার করুন</button></div>'
     +(isMgr()?'<div class="card"><h2>ডেটা মুছুন</h2>'
-    +'<div class="hint"><b>সাবধান:</b> এটি ফেরত আনা যায় না। মুছতে হলে আগে ব্যাকআপ ডাউনলোড করা <b>বাধ্যতামূলক</b>। বর্ডারের তথ্য (নাম, রুম, মোবাইল, ব্যাচ ইত্যাদি), রেট, ম্যানেজার ও বাজারকারির তালিকা মুছবে না।</div>'
-    +'<button class="btn g" onclick="exportJson()">১. ব্যাকআপ ডাউনলোড করুন</button>'
+    +'<div class="hint"><b>সাবধান:</b> এটি ফেরত আনা যায় না। বর্ডারের তথ্য (নাম, রুম, মোবাইল, ব্যাচ ইত্যাদি), রেট, ম্যানেজার ও বাজারকারির তালিকা মুছবে না।</div>'
     +'<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="wx" checked> সব এক্সপেন্স (বিল / এক্সট্রা খরচ) <small class="mute">'+D.G.length+' টি</small></label>'
     +'<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="wp" checked> সব কালেকশন (টাকা জমা) <small class="mute">'+D.P.length+' টি</small></label>'
     +'<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="wm" checked> সব মিল সেট <small class="mute">'+D.C.length+' টি</small></label>'
     +'<div class="hint">মিল সেট মুছলে সবার মোড আবার ডিফল্ট F হয়ে যাবে।</div>'
-    +'<button class="btn r" id="wipeBtn" onclick="wipeData()"'+(bkOk()?'':' disabled')+'>২. নির্বাচিত ডেটা মুছুন</button></div>':'');
+    +'<button class="btn r" id="wipeStart" onclick="wipeStart()">নির্বাচিত ডেটা মুছুন</button>'
+    +'<div id="wipeStep" style="display:none"><div class="hint" style="margin-top:12px"><b>মুছার আগে ব্যাকআপ ডাউনলোড করা বাধ্যতামূলক।</b></div>'
+    +'<button class="btn g" onclick="exportJson()">ব্যাকআপ ডাউনলোড</button>'
+    +'<button class="btn r" id="wipeBtn" onclick="wipeData()"'+(bkOk()?'':' disabled')+'>ডেটা ক্লিন করুন</button>'
+    +'<button class="btn g" onclick="wipeCancel()">বাতিল</button></div></div>':'');
+}
+function wipeStart(){
+  if(!isMgr())return toast('অনুমতি নেই');
+  if(!$('#wx').checked&&!$('#wp').checked&&!$('#wm').checked)return toast('কমপক্ষে একটি বেছে নিন');
+  $('#wipeStart').style.display='none';
+  $('#wipeStep').style.display='block';
+  ['wx','wp','wm'].forEach(function(i){$('#'+i).disabled=true});
+  var wb=$('#wipeBtn');if(wb)wb.disabled=!bkOk();
+}
+function wipeCancel(){
+  $('#wipeStep').style.display='none';
+  $('#wipeStart').style.display='';
+  ['wx','wp','wm'].forEach(function(i){$('#'+i).disabled=false});
 }
 function bkSig(){return D.G.length+'|'+D.P.length+'|'+D.C.length}
 function bkOk(){return window._bkN===bkSig()}
