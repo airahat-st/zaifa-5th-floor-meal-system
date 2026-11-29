@@ -177,6 +177,8 @@ a{color:var(--acc);text-decoration:none;font-weight:600}
 .sgrid .c b{font-size:12.5px;color:var(--ink);font-variant-numeric:tabular-nums}
 .sgrid .c small{font-size:10px;color:var(--mut);overflow-wrap:anywhere}
 .sgrid .c.ex b{color:#c2410c}
+.tp{display:flex;gap:8px}
+.tp select{flex:1;width:auto}
 .hint{margin:6px 2px 4px;padding:10px 13px;border-radius:14px;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.8);font-size:12px;line-height:1.7;color:var(--mut)}
 .hint b{color:var(--ink);font-weight:700}
 .hint ul{margin:5px 0 0;padding-left:18px}
@@ -234,8 +236,15 @@ function norm(x){
       var nid;do{nid='b'+i+'_'+Math.random().toString(36).slice(2,5)}while(usedIds[nid]);b.id=nid;
     }
     usedIds[b.id]=1;
-    if(b.n==='ইফতেখার'||b.n==='ঋত্বিক')b.nb=1;
+    delete b.nb;
+    if(b.off&&!Array.isArray(b.off))b.off=Object.values(b.off);
+    if(!Array.isArray(b.off))delete b.off;
   });
+  if(x.removed&&typeof x.removed==='object'){Object.keys(x.removed).forEach(function(mo){
+    var ids=x.removed[mo];ids=Array.isArray(ids)?ids:Object.values(ids||{});
+    ids.forEach(function(id){var bb=x.B.find(function(q){return q.id===id});if(!bb)return;if(!bb.off)bb.off=[];bb.off.push({f:mo,t:mo})});
+  });x.removed={}}
+  x.B.forEach(function(b){if(b.off&&!b.off.length)delete b.off});
   if(x.Z&&typeof x.Z==='object'){Object.keys(x.Z).forEach(function(d){
     var z=x.Z[d];if(z&&z.by){var found=null;for(var i=0;i<x.B.length;i++){if(String(x.B[i].id)===String(z.by)){found=1;break}}if(!found)z.by=null}
   })}
@@ -467,14 +476,26 @@ function mbFor(mo){var h=D.s.mgrHistory&&D.s.mgrHistory[mo];return (h&&h.batch!=
 function nm(b,mo){return (b.bt!=null&&b.bt<mbFor(mo||today().slice(0,7)))?b.n+' ভাই':b.n}
 function st(b){return b.j||'0000-01-01'}
 
+function isOff(b,mon){return (b.off||[]).some(function(r){return r&&r.f&&r.f<=mon&&(!r.t||mon<=r.t)})}
 function act(d){
   var mon=d.slice(0,7);
-  var rem=(D.removed&&D.removed[mon])||[];
   return D.B.filter(function(b){
-    return (!b.l||b.l>=d)&&(!b.j||b.j<=d)&&rem.indexOf(b.id)<0;
+    return (!b.l||b.l>=d)&&(!b.j||b.j<=d)&&!isOff(b,mon);
   });
 }
-function bzB(){return D.B.filter(function(b){return !b.nb})}
+function bzB(){return D.B}
+function fmt12(t){var p=String(t||'17:00').split(':'),h=+p[0]||0,m=p[1]||'00';return (h%12||12)+':'+m+' '+(h>=12?'PM':'AM')}
+function tInp(id,val,onch){
+  var p=String(val||'17:00').split(':'),h=+p[0]||0,m=+p[1]||0,h12=h%12||12,pm=h>=12,oc=onch?' onchange="'+onch+'"':'',ho='',mo='',i;
+  for(i=1;i<=12;i++)ho+='<option value="'+i+'"'+(i===h12?' selected':'')+'>'+i+'</option>';
+  for(i=0;i<60;i++)mo+='<option value="'+i+'"'+(i===m?' selected':'')+'>'+(i<10?'0'+i:i)+'</option>';
+  return '<div class="tp" id="'+id+'"><select id="'+id+'_h"'+oc+'>'+ho+'</select><select id="'+id+'_m"'+oc+'>'+mo+'</select><select id="'+id+'_p"'+oc+'><option value="AM"'+(pm?'':' selected')+'>AM</option><option value="PM"'+(pm?' selected':'')+'>PM</option></select></div>';
+}
+function tVal(id){
+  var h=(+$('#'+id+'_h').value)%12,m=+$('#'+id+'_m').value;
+  if($('#'+id+'_p').value==='PM')h+=12;
+  return (h<10?'0'+h:h)+':'+(m<10?'0'+m:m);
+}
 var MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
 var DAY=['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
 function dfmt(d){return d.slice(8,10)+'-'+MON[+d.slice(5,7)-1]+'-'+d.slice(0,4)}
@@ -501,7 +522,7 @@ function modeOn(b,d){
   if(d<START_DATE)return'X';
   if(d<st(b)||(b.l&&d>b.l))return'X';
   var mon=d.slice(0,7);
-  if(D.removed&&D.removed[mon]&&D.removed[mon].indexOf(b.id)>=0)return'X';
+  if(isOff(b,mon))return'X';
   var x=null;
   for(var i=0;i<D.C.length;i++){
     var c=D.C[i];
@@ -832,7 +853,7 @@ function drawMV(){
 function vMeal(){
   if(!isMgr())return vMealView();
   var def=minD();
-  var cutDisplay=D.s.cut||'17:00';
+  var cutDisplay=fmt12(D.s.cut||'17:00');
   $('#main').innerHTML='<div class="card"><h2>মিলের হিসাব</h2><p class="mute" style="margin:0;font-size:13px">যা সেট করবেন তা বদলানো পর্যন্ত চলবে। '+cutDisplay+' এর পর যা-ই বদলান, পরের দিন থেকে কার্যকর হবে। F=পূর্ণ, N=রাত+সকাল, D=দুপুর+সকাল, X=বন্ধ</p>'
     +'<label>কোন রাত থেকে কার্যকর</label>'+dInp('mdt',def,def,'drawM()')+'<div class="row" id="bgt" style="margin-top:10px"></div><div id="ml"></div></div>';
   drawM();
@@ -1155,36 +1176,34 @@ function delC(id){
   if(save())sChg();
 }
 
+function offTxt(r){return mfmt(r.f+'-01')+' থেকে '+(r.t?mfmt(r.t+'-01')+' পর্যন্ত':'অনির্দিষ্ট কাল')}
 function sBor(){
   var list=D.B.map(function(b){
-    var removedMonths=D.removed?Object.keys(D.removed).filter(function(mo){return D.removed[mo].indexOf(b.id)>=0}):[];
     var left=b.l&&b.l<today();
+    var offs=(b.off||[]).map(function(r,i){
+      return '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px"><small class="chip warn">অস্থায়ী: '+offTxt(r)+'</small>'
+        +'<button class="btn g sm" style="margin:0" onclick="restoreOff(\''+b.id+'\','+i+')">ফিরিয়ে আনুন</button></div>';
+    }).join('');
     return '<div class="mitem"><div class="info"><b>'+esc(nm(b))+' <small class="mute" style="font-weight:500">রুম '+b.r+'</small></b>'
       +(b.bt!=null?'<small>ব্যাচ '+b.bt+'</small>':'')
-      +(b.nb?'<small class="chip">বাজারকারী নন</small>':'')
       +(b.j?'<small class="chip">যোগ: '+dfmt(b.j)+'</small>':'')
       +(b.l?'<small class="chip '+(left?'warn':'')+'">'+(left?'বিদায়':'শেষ')+': '+dfmt(b.l)+'</small>':'')
-      +(removedMonths.length?'<small class="chip warn">বাদ: '+removedMonths.map(function(m){return mfmt(m+'-01')}).join(', ')+'</small>':'')
+      +offs
       +'</div><div class="acts">'
-      +(removedMonths.length?'<button class="btn g sm" style="margin:0" onclick="restoreBorder(\''+b.id+'\')">ফিরিয়ে আনুন</button>':'')
-      +(!b.l?'<button class="btn r sm" style="margin:0" onclick="permRemoveBorder(\''+b.id+'\')">স্থায়ী সরান</button>':'')
+      +(!b.l?'<button class="btn g sm" style="margin:0" onclick="openOff(\''+b.id+'\')">অস্থায়ী ভাবে সরান</button>':'')
+      +(!b.l?'<button class="btn r sm" style="margin:0" onclick="permRemoveBorder(\''+b.id+'\')">স্থায়ী ভাবে সরান</button>':'')
       +'</div></div>';
   }).join('');
-  var activeBorders=D.B.filter(function(b){return !b.l||b.l>=today()});
   var html='<div class="card"><h2>নতুন বর্ডার যোগ করুন</h2>'
     +'<label>নাম</label><input id="bn" placeholder="পূর্ণ নাম">'
     +'<label>রুম</label><input id="br" type="number" inputmode="numeric" placeholder="রুম নম্বর">'
     +'<label>ব্যাচ (ঐচ্ছিক)</label><input id="bb" type="number" inputmode="numeric" placeholder="ব্যাচ">'
-    +'<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="bnb"> বাজারকারী নন</label>'
     +'<label>কখন থেকে</label><select id="bdur" onchange="$(\'#bmonth\').style.display=this.value==\'month\'?\'block\':\'none\'"><option value="perm">স্থায়ীভাবে</option><option value="month">শুধু নির্দিষ্ট মাসের জন্য</option></select>'
     +'<div id="bmonth" style="display:none"><label>মাস</label><input id="bm" type="month" value="'+today().slice(0,7)+'"></div>'
     +'<button class="btn" onclick="addBorder()">যোগ করুন</button></div>'
-    +'<div class="card"><h2>বর্ডার সরান</h2><p class="mute" style="font-size:13px;margin:0 0 8px">স্থায়ীভাবে সরালে ভবিষ্যতে আর হিসাবে আসবে না, তবে পুরোনো তথ্য থাকবে। নির্দিষ্ট মাসের জন্য সরালে শুধু সেই মাসে অনুপস্থিত থাকবে।</p>'
-    +'<label>বর্ডার</label><select id="rsl">'+opts(activeBorders)+'</select>'
-    +'<label>সরানোর ধরন</label><select id="rdur" onchange="$(\'#rmonth\').style.display=this.value==\'month\'?\'block\':\'none\'"><option value="month">শুধু নির্দিষ্ট মাসের জন্য</option><option value="perm">স্থায়ীভাবে</option></select>'
-    +'<div id="rmonth"><label>মাস</label><input id="rmo" type="month" value="'+today().slice(0,7)+'"></div>'
-    +'<button class="btn r" onclick="removeBorder()">সরান</button></div>'
-    +'<div class="card"><h2>সব বর্ডার <small>'+D.B.length+' জন</small></h2>'+(list||'<p class="mute">কোনো বর্ডার নেই</p>')+'</div>';
+    +'<div class="card"><h2>সব বর্ডার <small>'+D.B.length+' জন</small></h2>'
+    +'<div class="hint"><b>স্থায়ী ভাবে সরান:</b> ভবিষ্যতে আর হিসাবে আসবেন না, পুরোনো তথ্য থেকে যাবে। <b>অস্থায়ী ভাবে সরান:</b> কোন মাস থেকে কোন মাস পর্যন্ত অনুপস্থিত থাকবেন তা দিন; শেষ মাস না দিলে অনির্দিষ্ট কালের জন্য সরানো হবে।</div>'
+    +(list||'<p class="mute">কোনো বর্ডার নেই</p>')+'</div>';
   $('#sub').innerHTML=html;
 }
 
@@ -1192,13 +1211,11 @@ function addBorder(){
   var n=$('#bn').value.trim();
   var r=+$('#br').value;
   var bt=$('#bb').value===''?null:+$('#bb').value;
-  var nb=$('#bnb').checked?1:0;
   var dur=$('#bdur').value;
   if(!n)return toast('নাম দিন');
   if(!r||r<=0)return toast('সঠিক রুম নম্বর দিন');
   if(D.B.find(function(b){return b.n===n&&!b.l}))return toast('এই নামে ইতিমধ্যে বর্ডার আছেন');
   var newB={id:'b'+uid(),n:n,r:r,bt:bt};
-  if(nb)newB.nb=1;
   if(dur==='month'){
     var mo=$('#bm').value;
     if(!mo)return toast('মাস দিন');
@@ -1209,40 +1226,43 @@ function addBorder(){
   if(save()){toast(n+(dur==='month'?' নির্দিষ্ট মাসের জন্য যোগ হয়েছেন':' যোগ হয়েছেন'));sBor()}
 }
 
-function removeBorder(){
-  var id=$('#rsl').value;
-  var dur=$('#rdur').value;
-  if(!id)return toast('বর্ডার বেছে নিন');
-  var b=D.B.find(function(x){return x.id===id});
-  if(!b)return;
-  if(dur==='perm'){
-    if(!confirm(nm(b)+' কে স্থায়ীভাবে সরাবেন?'))return;
-    b.l=addDay(today(),-1);
-    if(save()){toast(nm(b)+' স্থায়ীভাবে সরানো হয়েছে');sBor()}
-  }else{
-    var mo=$('#rmo').value;
-    if(!mo)return toast('মাস দিন');
-    if(!D.removed)D.removed={};
-    if(!D.removed[mo])D.removed[mo]=[];
-    if(D.removed[mo].indexOf(id)<0)D.removed[mo].push(id);
-    if(save()){toast(nm(b)+' কে '+mfmt(mo+'-01')+' মাসের জন্য সরানো হয়েছে');sBor()}
+function openOff(id){
+  var b=D.B.find(function(x){return x.id===id});if(!b)return;
+  $('#md').innerHTML='<div class="modal" onclick="if(event.target===this)closeMd()"><div>'
+    +'<h2>অস্থায়ী ভাবে সরান</h2>'
+    +'<p class="mute" style="font-size:13px;margin:0 0 6px">'+esc(nm(b))+' এই সময়ের মধ্যে মিল ও বাজারকারীর হিসাবে থাকবেন না।</p>'
+    +'<label>কোন মাস থেকে</label><input id="offf" type="month" value="'+today().slice(0,7)+'">'
+    +'<label>কোন মাস পর্যন্ত (ঐচ্ছিক)</label><input id="offt" type="month">'
+    +'<div class="hint">শেষ মাস না দিলে <b>অনির্দিষ্ট কালের জন্য</b> সরানো হবে। পরে "ফিরিয়ে আনুন" দিয়ে আবার যোগ করা যাবে।</div>'
+    +'<button class="btn r" onclick="saveOff(\''+id+'\')">সরান</button>'
+    +'<button class="btn g" onclick="closeMd()">বাতিল</button>'
+    +'</div></div>';
+}
+function saveOff(id){
+  var b=D.B.find(function(x){return x.id===id});if(!b)return;
+  var f=$('#offf').value,t=$('#offt').value||null;
+  if(!f)return toast('কোন মাস থেকে তা দিন');
+  if(t&&t<f)return toast('শেষ মাস শুরুর মাসের আগে হতে পারে না');
+  if(!b.off)b.off=[];
+  b.off.push({f:f,t:t});
+  if(save()){
+    closeMd();
+    toast(nm(b)+' কে '+mfmt(f+'-01')+' থেকে '+(t?mfmt(t+'-01')+' পর্যন্ত সরানো হয়েছে':'অনির্দিষ্ট কালের জন্য সরানো হয়েছে'));
+    sBor();
   }
+}
+function restoreOff(id,i){
+  var b=D.B.find(function(x){return x.id===id});if(!b||!b.off||!b.off[i])return;
+  if(!confirm(nm(b)+' কে ফিরিয়ে আনবেন?'))return;
+  b.off.splice(i,1);
+  if(!b.off.length)delete b.off;
+  if(save()){toast('ফিরিয়ে আনা হয়েছে');sBor()}
 }
 function permRemoveBorder(id){
   var b=D.B.find(function(x){return x.id===id});if(!b)return;
   if(!confirm(nm(b)+' কে স্থায়ীভাবে সরাবেন?'))return;
   b.l=addDay(today(),-1);
   if(save()){toast('সরানো হয়েছে');sBor()}
-}
-function restoreBorder(id){
-  if(!D.removed)return;
-  var b=D.B.find(function(x){return x.id===id});
-  if(!confirm((b?nm(b):'বর্ডার')+' কে সব মাসের বাদ-তালিকা থেকে ফিরিয়ে আনবেন?'))return;
-  Object.keys(D.removed).forEach(function(mo){
-    D.removed[mo]=D.removed[mo].filter(function(x){return x!==id});
-    if(!D.removed[mo].length)delete D.removed[mo];
-  });
-  if(save()){toast('ফিরিয়ে আনা হয়েছে');sBor()}
 }
 
 function rosHtml(){
@@ -1252,8 +1272,7 @@ function rosHtml(){
   var mv=ROSN?nx:cm;
   var ms=mv+'-01',e=mend(ms);
   var todayStr=today();
-  var rem=(D.removed&&D.removed[mv])||[];
-  var E=bzB().filter(function(b){return rem.indexOf(b.id)<0&&(!b.l||b.l>=ms)&&(!b.j||b.j<=e)});
+  var E=bzB().filter(function(b){return !isOff(b,mv)&&(!b.l||b.l>=ms)&&(!b.j||b.j<=e)});
   var dayRows=[];
   for(var d=ms;d<=e;d=addDay(d,1)){
     var z=D.Z[d]||{};
@@ -1380,8 +1399,7 @@ function setBy(d,v){D.Z[d]=Object.assign(D.Z[d]||{},{by:v||null});if(save())rosR
 
 function autoRos(ms){
   var month=ms.slice(0,7);
-  var rem=(D.removed&&D.removed[month])||[];
-  var E=bzB().filter(function(b){return rem.indexOf(b.id)<0&&(!b.l||b.l>=ms)&&(!b.j||b.j<=mend(ms))});
+  var E=bzB().filter(function(b){return !isOff(b,month)&&(!b.l||b.l>=ms)&&(!b.j||b.j<=mend(ms))});
   if(!E.length)return toast('এই মাসে কোনো বাজারকারী নেই');
   var sF=$('#rfirst'),sL=$('#rlast');
   var f=sF?sF.value:'',l=sL?sL.value:'';
@@ -1459,11 +1477,11 @@ function budPrev(){
   set('budp','<b>আজকের বাজেট এই রেটে ('+nfmt(d)+')</b><br>F: '+nf+' জন × '+F+' = '+(nf*F)+' ৳<br>N: '+nn+' জন × '+N+' = '+(nn*N)+' ৳<br>D: '+nd+' জন × '+Dd+' = '+(nd*Dd)+' ৳<br>খালা: '+kh+' জন × '+F+' = '+(kh*F)+' ৳<br>মোট বাজেট = <b>'+tot+' ৳</b><span class="ex">আজ স্পেশাল রেট দেওয়া থাকলে আসল বাজেট এর থেকে আলাদা হতে পারে।</span>');
 }
 function cutPrev(){
-  var c=($('#scut')||{}).value||'17:00';
+  var c=$('#scut_h')?tVal('scut'):'17:00';
   var now=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Dhaka',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   var d=now>=c?addDay(today(),1):today();
   var el=$('#cutprev');
-  if(el)el.innerHTML='<b>এখনকার অবস্থা:</b> ঢাকায় এখন <b>'+now+'</b>। কাটঅফ <b>'+c+'</b> হলে এখন মিল সেট করলে সবচেয়ে আগে <b>'+nfmt(d)+'</b> ('+(d===today()?'আজ':'আগামীকাল')+') থেকে কার্যকর হবে।';
+  if(el)el.innerHTML='<b>এখনকার অবস্থা:</b> ঢাকায় এখন <b>'+fmt12(now)+'</b>। কাটঅফ <b>'+fmt12(c)+'</b> হলে এখন মিল সেট করলে সবচেয়ে আগে <b>'+nfmt(d)+'</b> ('+(d===today()?'আজ':'আগামীকাল')+') থেকে কার্যকর হবে।';
 }
 function sSet(){
   var s=D.s;
@@ -1488,14 +1506,14 @@ function sSet(){
 
     +'<div class="hint" id="budp"></div>'
 
-    +'<label>কাটঅফ সময় (HH:MM)</label><input id="scut" type="time" value="'+esc(s.cut||'17:00')+'" oninput="cutPrev()">'
+    +'<label>কাটঅফ সময়</label>'+tInp('scut',s.cut||'17:00','cutPrev()')
     +'<div class="hint"><b>কাটঅফ সময় কীভাবে কাজ করে</b><ul>'
     +'<li>মিল সেট ট্যাবে F / N / D / X বদলানোর <b>শেষ সময়সীমা</b>। সময় ধরা হয় বাংলাদেশ (ঢাকা) সময় অনুযায়ী।</li>'
     +'<li><b>কাটঅফের আগে</b> মোড বদলালে আজকের তারিখ থেকেই কার্যকর করা যায়।</li>'
     +'<li><b>কাটঅফের সময় বা তার পরে</b> আজকের তারিখ লক হয়ে যায়, সবচেয়ে আগে আগামীকাল থেকে কার্যকর হবে।</li>'
     +'<li>আগের কোনো তারিখে মোড বদলানো যায় না, কাটঅফের আগে হোক বা পরে।</li>'
     +'<li><b>কেন:</b> ততক্ষণে আজকের বাজার ও বাজেট ঠিক হয়ে যায়, শেষ মুহূর্তে সংখ্যা বদলালে বাজেট ও হিসাব মিলবে না।</li>'
-    +'<li><b>উদাহরণ (কাটঅফ 17:00):</b> বিকাল 4:50-এ কারও মিল X করলে আজ থেকেই বন্ধ হবে। বিকাল 5:00 বা তার পরে করলে বন্ধ হবে আগামীকাল থেকে।</li></ul>'
+    +'<li><b>উদাহরণ (কাটঅফ 5:00 PM):</b> বিকাল 4:50 PM-এ কারও মিল X করলে আজ থেকেই বন্ধ হবে। 5:00 PM বা তার পরে করলে বন্ধ হবে আগামীকাল থেকে।</li></ul>'
     +'<span class="ex" id="cutprev"></span></div>'
     +'<button class="btn" onclick="saveSet()">সেভ করুন</button></div>'
 
@@ -1511,7 +1529,7 @@ function saveSet(){
   D.s.N=+$('#sN').value||0;
   D.s.D=+$('#sD').value||0;
   D.s.kh=+$('#skh').value||0;
-  D.s.cut=$('#scut').value||'17:00';
+  D.s.cut=tVal('scut');
   if(save())toast('সেটিং সেভ হয়েছে');
 }
 function saveMgrInfo(){
