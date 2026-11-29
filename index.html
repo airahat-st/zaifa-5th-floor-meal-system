@@ -1616,31 +1616,23 @@ function sBak(){
     +'<label style="margin-top:12px">পুনরুদ্ধার করতে ফাইল বেছে নিন</label>'
     +'<input type="file" id="restoreFile" accept="application/json">'
     +'<button class="btn g" onclick="importJson()">পুনরুদ্ধার করুন</button></div>'
-    +'<div class="card"><h2>রিসেট</h2>'
-    +'<p class="mute" style="font-size:13px">শুধুমাত্র ব্যাকআপ থাকলে ব্যবহার করুন।</p>'
-    +'<button class="btn r" onclick="resetAll()">সব রিসেট করুন</button></div>'
-    +(isSuper()?'<div class="card"><h2>ডেটা মুছুন<em class="chip warn">সুপার অ্যাডমিন</em></h2>'
-    +'<div class="hint"><b>সাবধান:</b> এটি ফেরত আনা যায় না। আগে "ব্যাকআপ ডাউনলোড" করে নিন। বর্ডার তালিকা, রেট, ম্যানেজার ও বাজারকারির তালিকা মুছবে না।</div>'
+    +(isMgr()?'<div class="card"><h2>ডেটা মুছুন</h2>'
+    +'<div class="hint"><b>সাবধান:</b> এটি ফেরত আনা যায় না। মুছতে হলে আগে ব্যাকআপ ডাউনলোড করা <b>বাধ্যতামূলক</b>। বর্ডারের তথ্য (নাম, রুম, মোবাইল, ব্যাচ ইত্যাদি), রেট, ম্যানেজার ও বাজারকারির তালিকা মুছবে না।</div>'
+    +'<button class="btn g" onclick="exportJson()">১. ব্যাকআপ ডাউনলোড করুন</button>'
     +'<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="wx" checked> সব এক্সপেন্স (বিল / এক্সট্রা খরচ) <small class="mute">'+D.G.length+' টি</small></label>'
     +'<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="wp" checked> সব কালেকশন (টাকা জমা) <small class="mute">'+D.P.length+' টি</small></label>'
     +'<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="wm" checked> সব মিল সেট <small class="mute">'+D.C.length+' টি</small></label>'
     +'<div class="hint">মিল সেট মুছলে সবার মোড আবার ডিফল্ট F হয়ে যাবে।</div>'
-    +'<button class="btn r" onclick="wipeData()">নির্বাচিত ডেটা মুছুন</button>'
-    +'<div class="sec" style="margin-top:18px">'+nfmt(START_DATE)+' এর আগের ডেটা</div>'
-    +'<div class="hint">এক্সপেন্স (বিল / এক্সট্রা) <b>'+D.G.filter(function(c){return c.date<START_DATE}).length+' টি</b> ও মিল সেট <b>'+D.C.filter(function(c){return c.f<START_DATE}).length+' টি</b> আছে। কালেকশন (টাকা জমা) মুছবে না।</div>'
-    +'<button class="btn r" onclick="wipePre()">'+nfmt(START_DATE)+' এর আগের এক্সপেন্স ও মিল সেট মুছুন</button></div>':'');
+    +'<button class="btn r" id="wipeBtn" onclick="wipeData()"'+(bkOk()?'':' disabled')+'>২. নির্বাচিত ডেটা মুছুন</button></div>':'');
 }
-function wipePre(){
-  if(!isSuper())return toast('শুধু সুপার অ্যাডমিন');
-  var g=D.G.filter(function(c){return c.date<START_DATE}).length,m=D.C.filter(function(c){return c.f<START_DATE}).length;
-  if(!g&&!m)return toast('মোছার মতো কিছু নেই');
-  if(!confirm(nfmt(START_DATE)+' এর আগের '+g+' টি এক্সপেন্স ও '+m+' টি মিল সেট স্থায়ীভাবে মুছে যাবে। নিশ্চিত?'))return;
-  D.G=D.G.filter(function(c){return c.date>=START_DATE});
-  D.C=D.C.filter(function(c){return c.f>=START_DATE});
-  if(save()){toast('মুছে ফেলা হয়েছে');sBak()}
-}
+function bkSig(){return D.G.length+'|'+D.P.length+'|'+D.C.length}
+function bkOk(){return window._bkN===bkSig()}
 function wipeData(){
-  if(!isSuper())return toast('শুধু সুপার অ্যাডমিন');
+  if(!isMgr())return toast('অনুমতি নেই');
+  if(!bkOk()){
+    if(confirm('মুছার আগে ব্যাকআপ ডাউনলোড করা বাধ্যতামূলক। এখনই ডাউনলোড করবেন?'))exportJson();
+    return;
+  }
   var x=$('#wx').checked,pp=$('#wp').checked,m=$('#wm').checked;
   if(!x&&!pp&&!m)return toast('কমপক্ষে একটি বেছে নিন');
   var names=[x?'এক্সপেন্স':'',pp?'কালেকশন':'',m?'মিল সেট':''].filter(Boolean).join(', ');
@@ -1650,6 +1642,7 @@ function wipeData(){
   if(x)D.G=[];
   if(pp)D.P=[];
   if(m)D.C=[];
+  window._bkN=null;
   if(save()){toast('ডেটা মুছে ফেলা হয়েছে');sBak()}
 }
 function exportJson(){
@@ -1658,6 +1651,7 @@ function exportJson(){
   a.href=URL.createObjectURL(blob);
   a.download='zaifa-backup-'+today()+'.json';
   document.body.appendChild(a);a.click();a.remove();
+  window._bkN=bkSig();var wb=$('#wipeBtn');if(wb)wb.disabled=false;
   toast('ব্যাকআপ ডাউনলোড হয়েছে');
 }
 function importJson(){
@@ -1674,13 +1668,6 @@ function importJson(){
   };
   r.readAsText(f);
 }
-function resetAll(){
-  if(!confirm('সব তথ্য মুছে ফেলবেন?'))return;
-  if(!confirm('একদম নিশ্চিত?'))return;
-  D=norm(null);
-  if(save()){toast('রিসেট হয়েছে');view()}
-}
-
 /* iOS-style press & slide on the bottom tab bar */
 function initNavSlide(){
   var nv=$('nav'),pid=null,w=0,last=-1;
