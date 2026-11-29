@@ -157,7 +157,7 @@ a{color:var(--acc);text-decoration:none;font-weight:600}
 .stile{padding:11px 6px;border-radius:16px;background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.85);text-align:center}
 .stile b{display:block;font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums}
 .stile small{display:block;font-size:11px;color:var(--mut);margin-top:2px}
-.sgrid{display:grid;grid-template-columns:36px 1.25fr 1fr 1fr 1fr;gap:4px;align-items:center;padding:9px 6px 6px}
+.sgrid{display:grid;grid-template-columns:30px 1.45fr 1fr .9fr .9fr 1fr;gap:3px;align-items:center;padding:9px 6px 6px}
 .sgrid.h{border-bottom:1px solid rgba(30,50,120,.08);padding-bottom:6px}
 .srow{border-bottom:1px solid rgba(30,50,120,.08)}
 .srow:last-child{border-bottom:0}
@@ -168,12 +168,13 @@ a{color:var(--acc);text-decoration:none;font-weight:600}
 .snote .tg{font-style:normal;font-weight:700;font-size:10px;padding:1px 7px;border-radius:9px;margin-right:5px;background:rgba(37,99,235,.12);color:#1d4ed8}
 .snote .tg.x{background:rgba(234,88,12,.13);color:#c2410c}
 .sgrid .c.bl b{color:#1d4ed8}
+.sgrid .c.tt b{color:#047857}
 .sgrid.h{font-size:10.5px;font-weight:700;color:var(--mut);padding-top:2px;align-items:end}
 .sgrid .d{display:flex;flex-direction:column;line-height:1.2}
 .sgrid .d b{font-size:17px;color:var(--ink)}
 .sgrid .d small{font-size:10px;color:var(--mut)}
 .sgrid .c{display:flex;flex-direction:column;line-height:1.3;min-width:0}
-.sgrid .c b{font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
+.sgrid .c b{font-size:12.5px;color:var(--ink);font-variant-numeric:tabular-nums}
 .sgrid .c small{font-size:10px;color:var(--mut);overflow-wrap:anywhere}
 .sgrid .c.ex b{color:#c2410c}
 .hint{margin:6px 2px 4px;padding:10px 13px;border-radius:14px;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.8);font-size:12px;line-height:1.7;color:var(--mut)}
@@ -1306,7 +1307,7 @@ function vSum(){
   if(mv<START_MONTH)mv=START_MONTH;
   if(mv>curM())mv=curM();
   var ms=mv+'-01',e=mend(ms),td=today();
-  var tb=0,tbl=0,tx=0,rows='';
+  var tb=0,tbl=0,tx=0,tt=0,rows='';
   var sumAl=function(g){var t=0;Object.keys(g.al||{}).forEach(function(k){t+=+g.al[k]||0});return t};
   for(var d=ms;d<=e;d=addDay(d,1)){
     var live=d<=td&&d>=START_DATE;
@@ -1318,6 +1319,7 @@ function vSum(){
     var fc=0,nc=0,dc=0;
     if(live){D.B.forEach(function(b){var md=modeOn(b,d);if(md==='F')fc++;else if(md==='N')nc++;else if(md==='D')dc++});tb+=cc.sug}
     tbl+=bt;tx+=xt;
+    var dt=(live?cc.sug:0)+xt+bt;tt+=dt;
     var cls='srow'+(d===td?' td':'')+(d>td?' fu':'');
     var notes=(bs.length||xs.length)?'<div class="snote">'
       +xs.map(function(g){return '<div><i class="tg x">এক্সট্রা</i>'+itemNote(g)+'</div>'}).join('')
@@ -1328,15 +1330,17 @@ function vSum(){
       +'<div class="c"><b>'+(live?cc.sug+' ৳':'—')+'</b>'+(live&&bb?'<small>'+esc(nm(bb,mv))+'</small>':'')+'</div>'
       +'<div class="c ex"><b>'+(xt?xt+' ৳':'—')+'</b></div>'
       +'<div class="c bl"><b>'+(bt?bt+' ৳':'—')+'</b></div>'
+      +'<div class="c tt"><b>'+(dt?dt+' ৳':'—')+'</b></div>'
       +'</div>'+notes+'</div>';
   }
   $('#main').innerHTML='<div class="card"><h2>মাসিক সারাংশ<small>'+mfmt(ms)+'</small></h2>'
     +'<input type="month" id="sm" value="'+mv+'" min="'+START_MONTH+'" max="'+curM()+'" onchange="vSum()">'
-    +'<div class="stiles"><div class="stile"><b>'+tb+' ৳</b><small>মোট মিলের বাজেট</small></div>'
+    +'<div class="stiles" style="grid-template-columns:repeat(2,1fr)"><div class="stile"><b>'+tb+' ৳</b><small>মোট মিলের বাজেট</small></div>'
     +'<div class="stile"><b>'+tx+' ৳</b><small>মোট এক্সট্রা খরচ হয়েছে</small></div>'
-    +'<div class="stile"><b>'+tbl+' ৳</b><small>মোট বিল (খালা, ওয়াইফাই)</small></div></div>'
-    +'<div class="hint"><b>মিল চলেছে</b> = ওই দিন কতজনের কোন মিল চলেছে (F = Full, N = Night, D = Day)। <b>মিলের বাজেট</b> = ওই দিনের মিলের মোট বাজেট (কতগুলো মিল চলেছে × রেট, খালার মিলসহ)। এটি সবার মোট খরচ, একজনের ব্যক্তিগত খরচ নয়। <b>এক্সট্রা খরচ হয়েছে</b> ও <b>বিল</b> = ওই তারিখে বর্ডারদের হিসাব থেকে যা কাটা হয়েছে; কোনটি কত টাকা কাটা হয়েছে তা প্রতিদিনের নিচের নোটে লেখা আছে।</div></div>'
-    +'<div class="card" style="padding:10px 8px"><div class="sgrid h"><span>তারিখ</span><span>মিল চলেছে</span><span>মিলের বাজেট</span><span>এক্সট্রা খরচ হয়েছে</span><span>বিল (খালা, ওয়াইফাই)</span></div>'+rows+'</div>';
+    +'<div class="stile"><b>'+tbl+' ৳</b><small>মোট বিল (খালা, ওয়াইফাই)</small></div>'
+    +'<div class="stile"><b>'+tt+' ৳</b><small>মোট খরচ (বাজেট + এক্সট্রা + বিল)</small></div></div>'
+    +'<div class="hint"><b>মিল চলেছে</b> = ওই দিন কতজনের কোন মিল চলেছে (F = Full, N = Night, D = Day)। <b>মিলের বাজেট</b> = ওই দিনের মিলের মোট বাজেট (কতগুলো মিল চলেছে × রেট, খালার মিলসহ)। এটি সবার মোট খরচ, একজনের ব্যক্তিগত খরচ নয়। <b>মোট খরচ</b> = মিলের বাজেট + এক্সট্রা + বিল। <b>এক্সট্রা খরচ হয়েছে</b> ও <b>বিল</b> = ওই তারিখে বর্ডারদের হিসাব থেকে যা কাটা হয়েছে; কোনটি কত টাকা কাটা হয়েছে তা প্রতিদিনের নিচের নোটে লেখা আছে।</div></div>'
+    +'<div class="card" style="padding:10px 8px"><div class="sgrid h"><span>তারিখ</span><span>মিল চলেছে</span><span>মিলের বাজেট</span><span>এক্সট্রা খরচ হয়েছে</span><span>বিল (খালা, ওয়াইফাই)</span><span>মোট খরচ</span></div>'+rows+'</div>';
 }
 
 function rosRefresh(){if(T==='ros')vRos()}
