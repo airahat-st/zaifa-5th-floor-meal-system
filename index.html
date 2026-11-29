@@ -964,7 +964,7 @@ function drawM(){
 function setM(id,m){var d=effD();D.C.push({b:id,f:d,m:m,t:Date.now()});if(save()){bgt();toast(dfmt(d)+' থেকে কার্যকর — সেভ হয়েছে')}}
 
 function vMore(){
-  var S=[['pay','টাকা জমা'],['chg','বিল / এক্সট্রা'],['bor','বর্ডার'],['rat','ফিস্ট মিল রেট'],['set','সেটিং'],['bak','ব্যাকআপ এবং ডেটা ক্লিন']];
+  var S=[['pay','টাকা জমা'],['chg','বিল / এক্সট্রা'],['set','মিল রেট'],['rat','ফিস্ট মিল রেট'],['bor','বর্ডার'],['bak','ব্যাকআপ এবং ডেটা ক্লিন']];
   if(isSuper())S.unshift(['mgr','👑 ম্যানেজার']);
   $('#main').innerHTML='<div class="pills">'+S.map(function(s){return '<button class="'+(SUB===s[0]?'on':'')+'" onclick="SUB=\''+s[0]+'\';vMore()">'+s[1]+'</button>'}).join('')+'</div><div id="sub"></div>';
   if(SUB==='pay')sPay();
