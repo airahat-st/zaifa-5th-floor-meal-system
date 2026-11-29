@@ -18,29 +18,36 @@ A lightweight, mobile-first web app for running a student hostel mess: daily mea
 
 ## Overview
 
-This project replaces the paper-based mess register of **জাইফা ছাত্রাবাস, 5th floor** with a live, shared web app. Boarders can check the day's bazar, their own balance and the bazar roster from their phones. Monthly meal managers update meals, payments and bills, and everything stays in sync in real time.
+This project replaces the paper-based mess register of **জাইফা ছাত্রাবাস, 5th floor** with a live, shared web app. Boarders can check the day's bazar, their own balance, the meal modes and the bazar roster from their phones. Monthly meal managers update meals, payments and bills, and everything stays in sync in real time.
 
 The whole app is one dependency-free `index.html`. There is no build step, no framework and no server to maintain.
 
-## Features
+## Tabs and features
 
-### For everyone (read-only)
-- **Today's bazar:** live counts for night, morning and noon meals, the day's bazar person, the budget and the expected return. A one-tap image download makes sharing easy.
-- **Individual Expense:** each boarder's available balance, every payment with its date, meal cost (F / N / D counts), bills, extra costs and full meal history.
-- **বাজারকারির তালিকা:** the current month's bazar duty roster, with an A4 image download.
+### Visible to everyone (no login needed)
+
+| Tab | What it shows |
+| --- | --- |
+| **আজকের বাজার** | Live counts for night, morning and noon meals, today's bazar person, the budget and the expected return. A one-tap image download makes sharing easy. |
+| **ব্যক্তিগত খরচ** | Each boarder's available balance, last month's remaining balance, every payment with its date, meal cost (F / N / D counts), bills and extra costs. A gridded summary image can be downloaded. |
+| **মিলের হিসাব** | Read-only view of every boarder's meal mode (F / N / D / X) for any date from the system start, with that day's meal counts and budget. |
+| **বাজারকারির তালিকা** | The current month's bazar duty roster, with an A4 image download. |
+| **মাসিক সারাংশ** | Day-by-day view of any month: **বাজার খরচ**, **মিলের খরচ** (with meal counts for morning / noon / night) and **এক্সট্রা খরচ হয়েছে**, plus month totals. |
 
 ### For managers
-- **Meal set:** per-boarder modes **F** (full), **N** (night half), **D** (noon half) and **X** (off), with a configurable daily cutoff time.
-- **Payments:** record collections with date and note; void entries with strike-through history.
+
+- **মিলের হিসাব (edit):** set per-boarder modes **F** (full), **N** (night half), **D** (noon half) and **X** (off), with a configurable daily cutoff time.
+- **Payments:** record collections with date and note; void entries while keeping the history.
 - **Bills and extras:** internet, bua and extra costs, split equally or entered per person, kept as drafts until added to everyone's account and revertable.
 - **Bazar roster:** assign by day or auto-arrange from a chosen first and last person. Next month can be prepared in advance.
 - **Special rates:** override F / N / D for a specific day, for everyone or for one boarder.
 - **Boarders:** add, remove for one month, or remove permanently.
-- **Settings and backup:** default rates, khala count, cutoff time, JSON backup and restore.
+- **Settings and backup:** default rates with detailed guidance, khala count, cutoff time, JSON backup and restore.
 
 ### For the Super Admin
+
 - Create **month-limited manager accounts** (name, mobile number, password, batch and the month they are valid for).
-- The manager's batch syncs automatically, so boarders senior to the manager get the "ভাই" suffix for that month.
+- The manager's batch syncs automatically, so boarders senior to the manager get the "ভাই" suffix for that month. The Super Admin's batch is 18.
 - Delete expense, collection and meal-set data, or everything before the system start date.
 
 ## How the numbers work
@@ -49,17 +56,19 @@ The whole app is one dependency-free `index.html`. There is no build step, no fr
 | --- | --- |
 | **Meal modes** | F = morning + noon + night, N = morning + night, D = morning + noon, X = off. Morning is never off on its own. |
 | **Cutoff time** | Changes made before the cutoff can take effect today; at or after it, the earliest effective date is tomorrow. Times use Asia/Dhaka. |
-| **Rates** | Default F / N / D rates apply every day unless a special rate exists for that day or boarder. |
+| **Rates** | Default F / N / D rates apply every day unless a special rate exists for that day or boarder. Changing a default rate recalculates past days too. |
 | **Khala** | Counted as +1 per meal and added to the daily budget at the F rate. Never deducted from a boarder's balance. |
+| **বাজার খরচ** | The day's budget: every boarder's meal rate plus khala. |
+| **মিলের খরচ** | The sum of every boarder's meal rate for the day, shown with the meal count. |
 | **Balance** | Carry-forward + payments - meal cost - bills - extras. Balances are always calculated, never stored. |
-| **Carry-forward** | A boarder's closing balance rolls into the next month, starting from the system start date. |
-| **System start** | 1 December 2026. Earlier days count as meal-off. |
+| **Carry-forward** | A boarder's closing balance, positive or negative, rolls into the next month, starting from the system start date. |
+| **System start** | 1 December 2026. Earlier days count as meal-off and meals set before that date are ignored. |
 
 ## Roles
 
 | Role | Access |
 | --- | --- |
-| **Viewer** | Read-only: today's bazar, Individual Expense, bazar roster |
+| **Viewer** | Read-only: all five tabs above |
 | **Manager** | Edit meals, payments, bills, roster, rates and boarders; valid only for the month set by the Super Admin |
 | **Super Admin** | Everything above, plus manager accounts and data deletion |
 
@@ -69,7 +78,7 @@ The whole app is one dependency-free `index.html`. There is no build step, no fr
 - **Backend:** Firebase Realtime Database (live sync over server-sent events)
 - **Auth:** Firebase Authentication, email/password (managers log in with a mobile number)
 - **Hosting:** GitHub Pages
-- **Exports:** client-side canvas rendering for PNG images
+- **Exports:** client-side canvas rendering for PNG images; dates are shown as dd-mm-yyyy
 
 ## Project structure
 
