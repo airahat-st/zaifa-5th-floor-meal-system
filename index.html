@@ -863,7 +863,8 @@ function vToday(){
     +'<div class="card"><div class="byhero"><div><small>আজকের বাজারকারী</small><b id="byname">'+(bb?esc(nm(bb)):'তালিকায় সেট নেই')+'</b></div></div>'
     +mgrBlock
     +'<div class="row"><span>আজকের বাজারের বাজেটঃ</span><b>'+c.sug+' ৳</b></div><div class="row"><span>ফেরত আসবেঃ</span><b id="rt">'+retText+'</b></div>'
-    +saveBtn+'<button class="btn g" onclick="saveZ(\''+d+'\',1)">আজকের বাজারের ছবি ডাউনলোড</button></div>';
+    +saveBtn+'<button class="btn g" onclick="saveZ(\''+d+'\',1)">আজকের বাজারের ছবি ডাউনলোড</button></div>'
+    ;
   if(mgr)rt(c.sug);
 }
 function rt(b){
@@ -1683,49 +1684,68 @@ function importJson(){
 }
 /* iOS-style press & slide on the bottom tab bar */
 function initNavSlide(){
-  var nv=$('nav'),pid=null,w=0,last=-1;
-  function calc(cx){
-    var n=tabList().length;
-    var r=nv.getBoundingClientRect();
-    w=(r.width-16)/n;
-    var x=cx-(r.left+8);
-    return {
-      px:Math.max(0,Math.min(w*(n-1),x-w/2)),
-      idx:Math.max(0,Math.min(n-1,Math.floor(x/w)))
-    };
+  var nv=$('nav'),pid=null,last=-1,rt=0,sx=0,spx=0,moved=false;
+  /* CSS 'scale' on the bubble is applied BEFORE its translateX, so it multiplies the
+     translation (bubble drifts right, more toward the right tabs). Divide it back out.
+     Must match the x-scale in 'nav.press .ind{scale:...}'. */
+  var BSX=1.06;
+  function setPx(v){nv.style.setProperty('--px',(v/BSX)+'px')}
+  /* Work in the bar's own (unscaled) coordinates: the bar is scaled while pressed,
+     so screen px must be divided by that scale or the bubble drifts from the finger. */
+  function geo(){
+    var n=tabList().length,r=nv.getBoundingClientRect();
+    var sc=(nv.offsetWidth?r.width/nv.offsetWidth:1)||1;
+    return {n:n,r:r,sc:sc,w:(nv.offsetWidth-16)/n};
   }
-  function apply(cx){
-    var c=calc(cx);
-    nv.style.setProperty('--px',c.px+'px');
-    if(c.idx!==last){
-      last=c.idx;
-      var tabs=tabList();
-      if(tabs[c.idx]&&T!==tabs[c.idx][0]){
-        T=tabs[c.idx][0];window._ln=performance.now();view();
-        try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}
-      }
+  function idxAt(g,cx){
+    var x=(cx-g.r.left)/g.sc-8;
+    return Math.max(0,Math.min(g.n-1,Math.floor(x/g.w)));
+  }
+  function flush(){
+    if(rt){clearTimeout(rt);rt=0;view()}
+  }
+  function pick(i){
+    if(i===last)return;
+    last=i;
+    var tabs=tabList();
+    if(tabs[i]&&T!==tabs[i][0]){
+      T=tabs[i][0];window._ln=performance.now();
+      /* update the bar instantly; render the page a moment later so the heavy
+         re-render never makes the bubble lag behind the finger */
+      nv.style.setProperty('--i',i);
+      nv.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.t===T)});
+      clearTimeout(rt);rt=setTimeout(function(){rt=0;view()},60);
+      try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}
     }
   }
   nv.addEventListener('pointerdown',function(e){
     if(e.pointerType==='mouse'&&e.button!==0)return;
-    pid=e.pointerId;last=-1;
+    pid=e.pointerId;last=-1;moved=false;
     try{nv.setPointerCapture(pid)}catch(err){}
-    var tabs=tabList(),cur=0;
-    for(var i=0;i<tabs.length;i++){if(tabs[i][0]===T){cur=i;break}}
-    calc(e.clientX);
-    nv.style.setProperty('--px',(cur*w)+'px');
     nv.classList.add('press','drag');
-    requestAnimationFrame(function(){if(pid!==null)apply(e.clientX)});
+    var g=geo(),i=idxAt(g,e.clientX);
+    /* press: bubble sits exactly on the pressed section (not centred on the finger) */
+    sx=e.clientX;spx=i*g.w;
+    setPx(spx);
+    pick(i);
   });
   nv.addEventListener('pointermove',function(e){
     if(e.pointerId!==pid)return;
-    apply(e.clientX);
+    var g=geo();
+    if(!moved&&Math.abs(e.clientX-sx)>4)moved=true;
+    if(moved){
+      /* drag: bubble moves with the finger, relative to where it started (no jump) */
+      var px=spx+(e.clientX-sx)/g.sc;
+      setPx(Math.max(0,Math.min(g.w*(g.n-1),px)));
+    }
+    pick(idxAt(g,e.clientX));
   });
   function end(e){
     if(e.pointerId!==pid)return;
-    pid=null;last=-1;
+    pid=null;last=-1;moved=false;
     nv.classList.remove('press','drag');
     nv.style.removeProperty('--px');
+    flush();
   }
   nv.addEventListener('pointerup',end);
   nv.addEventListener('pointercancel',end);
@@ -1813,6 +1833,55 @@ nav.press .ind{background:rgba(255,255,255,.72)}
 nav{transform:translate3d(-50%,0,0);will-change:transform;transition:none}
 nav.press{transform:translate3d(-50%,0,0) scale(1.025,1)}
 #main{min-height:calc(100vh - 160px)}
+
+/* ===== Extra liquid glass: tab bar + bubble ===== */
+nav::before{
+  background:
+    radial-gradient(70% 90% at 50% -35%,rgba(255,255,255,.75),transparent 70%),
+    linear-gradient(115deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,0) 28%,rgba(255,255,255,0) 66%,rgba(255,255,255,.34) 100%),
+    linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,.1) 55%,rgba(255,255,255,.2));
+  backdrop-filter:blur(16px) saturate(230%) brightness(1.1);
+  -webkit-backdrop-filter:blur(16px) saturate(230%) brightness(1.1);
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.55),
+    inset 0 2px 2px rgba(255,255,255,.95),
+    inset 0 -3px 6px rgba(255,255,255,.4),
+    inset 0 -14px 22px -12px rgba(120,160,255,.22),
+    inset 0 0 26px rgba(255,255,255,.22),
+    0 2px 6px rgba(40,50,120,.12),
+    0 22px 50px rgba(40,50,120,.3)}
+
+/* the bubble = a small glass lens that refracts what is behind it */
+nav .ind{
+  background:
+    radial-gradient(130% 120% at 28% -10%,rgba(255,255,255,.95),rgba(255,255,255,.28) 42%,rgba(255,255,255,.06) 72%),
+    linear-gradient(180deg,rgba(255,255,255,.5),rgba(200,222,255,.3) 70%,rgba(160,195,255,.38));
+  backdrop-filter:blur(3px) saturate(240%) brightness(1.16);
+  -webkit-backdrop-filter:blur(3px) saturate(240%) brightness(1.16);
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.8),
+    inset 0 2px 2px #fff,
+    inset 2px 0 3px -1px rgba(255,255,255,.9),
+    inset -2px 0 3px -1px rgba(255,255,255,.7),
+    inset 0 -10px 16px rgba(120,165,255,.28),
+    inset 0 0 18px rgba(255,255,255,.3),
+    0 8px 22px rgba(40,60,140,.26),
+    0 1px 3px rgba(40,60,140,.18)}
+nav.press .ind{
+  background:
+    radial-gradient(130% 120% at 28% -10%,rgba(255,255,255,.98),rgba(255,255,255,.3) 40%,rgba(255,255,255,.04) 72%),
+    linear-gradient(180deg,rgba(255,255,255,.34),rgba(200,222,255,.2) 70%,rgba(160,195,255,.3));
+  backdrop-filter:blur(1px) saturate(280%) brightness(1.28);
+  -webkit-backdrop-filter:blur(1px) saturate(280%) brightness(1.28);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255,255,255,.95),
+    inset 0 3px 3px #fff,
+    inset 3px 0 4px -1px rgba(255,255,255,.95),
+    inset -3px 0 4px -1px rgba(255,255,255,.8),
+    inset 0 -12px 20px rgba(120,165,255,.34),
+    inset 0 0 22px rgba(255,255,255,.4),
+    0 14px 32px rgba(40,70,160,.34),
+    0 0 0 6px rgba(255,255,255,.16)}
 </style>
 
 <script>
