@@ -923,7 +923,7 @@ function gv(a){
 function vExp(){
   var mv=($('#mo')||{}).value||curM();if(mv<START_MONTH)mv=START_MONTH;var ms=mv+'-01';
   var html='<div style="display:flex;gap:8px;margin-bottom:14px"><input type="month" id="mo" value="'+mv+'" min="'+START_MONTH+'" onchange="vExp()" style="flex:1"><button class="btn sm" style="margin:0" onclick="expPng(\''+ms+'\')">সবার ছবি</button></div>';
-  html+=D.B.filter(function(b){return !(b.l&&b.l<today())}).map(function(b){
+  html+=D.B.filter(function(b){return !(b.l&&b.l<today())}).sort(roomCmp).map(function(b){
     var s=sm(b,ms);
     var t=function(a,dt){return a.length?a.map(function(x){return '<div class="row"><span>'+esc(x[0])+(dt?' <small class="mute">· '+cfmt(x[2])+'</small>':'')+'</span><b>'+x[1]+'</b></div>'}).join(''):'<div class="row mute">—</div>'};
     return '<div class="card"><div class="nm">'+esc(nm(b,mv))+'<small>রুম '+b.r+'</small>'+(b.ph?'<small>📱 <a href="tel:'+esc(b.ph)+'" style="color:inherit">'+esc(b.ph)+'</a></small>':'')+'</div>'
@@ -940,7 +940,7 @@ function vExp(){
 }
 function expPng(ms){
   var T0=[0,0,0,0,0,0];
-  var rows=D.B.filter(function(b){return !(b.l&&b.l<today())}).map(function(b){
+  var rows=D.B.filter(function(b){return !(b.l&&b.l<today())}).sort(roomCmp).map(function(b){
     var s=sm(b,ms);
     var bs=s.bl.reduce(function(a,x){return a+x[1]},0),es=s.ex.reduce(function(a,x){return a+x[1]},0);
     var arr=[s.carry,s.pay,s.ml,bs,es,s.bal];arr.forEach(function(v,i){T0[i]+=v});
@@ -1466,7 +1466,7 @@ function rosHtml(){
     var who,hh=holOf(d);
     if(mgr){who='<select onchange="setBy(\''+d+'\',this.value)"><option value="">—</option>'+(z.by?baseOpts.replace('value="'+esc(z.by)+'" >',function(){return 'value="'+esc(z.by)+'" selected>'}):baseOpts)+'</select>'}
     else{who='<span class="who">'+(b?esc(nm(b,mv)):'<em class="mute">—</em>')+'</span>'}
-    if(hh)who='<span class="who" style="color:#9a5f00">🏖️ ছুটি'+(hh.n?' · '+esc(hh.n):'')+'</span>';
+    if(hh)who='<span class="who" style="color:#9a5f00">🏖️ '+(hh.n?esc(hh.n):'ছুটি')+'</span>';
     return '<div class="'+cls+'">'
       +'<div class="ros-date">'
       +'<span class="dd">'+(+d.slice(8))+'</span>'
@@ -1534,9 +1534,9 @@ function vSum(){
   var fund=fPay+fCar,rem=fund-tt;
   $('#main').innerHTML='<div class="card"><h2>মাসিক সারাংশ<small>'+mfmt(ms)+'</small></h2>'
     +'<input type="month" id="sm" value="'+mv+'" min="'+START_MONTH+'" max="'+curM()+'" onchange="vSum()">'
-    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">'
-    +'<div style="padding:14px 12px;border-radius:20px;color:#fff;background:linear-gradient(160deg,#4aa8ff,#2a62d9);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 24px rgba(42,98,217,.3)"><div style="font-size:12.5px;font-weight:600;line-height:1.4;opacity:.95">মিল ফান্ড এ মোট উত্তোলিত টাকা</div><div style="font-size:28px;font-weight:800;letter-spacing:-1px;margin-top:8px">'+fund+' ৳</div><div style="font-size:10.5px;opacity:.85;margin-top:4px;line-height:1.4">'+(fCar?'জমা + আগের মাসের জমা':'বর্ডারদের জমা')+'</div></div>'
-    +'<div style="padding:14px 12px;border-radius:20px;color:#fff;background:'+(rem<0?'linear-gradient(160deg,#ff7a59,#e5484d)':'linear-gradient(160deg,#12b886,#0f9d6e)')+';box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 24px rgba(15,157,110,.3)"><div style="font-size:12.5px;font-weight:600;line-height:1.4;opacity:.95">মিল ফান্ড এ অবশিষ্ট মোট টাকা</div><div style="font-size:28px;font-weight:800;letter-spacing:-1px;margin-top:8px">'+rem+' ৳</div><div style="font-size:10.5px;opacity:.85;margin-top:4px;line-height:1.4">ফান্ড − মোট খরচ</div></div></div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">'
+    +'<div style="padding:9px 10px;border-radius:15px;color:#fff;background:linear-gradient(160deg,#4aa8ff,#2a62d9);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px rgba(42,98,217,.24)"><div style="font-size:11px;font-weight:600;line-height:1.25;opacity:.92">মিল ফান্ড এ মোট উত্তোলিত টাকা</div><div style="font-size:21px;font-weight:800;letter-spacing:-.6px;margin-top:3px;line-height:1.15">'+fund+' ৳</div><div style="font-size:9.5px;opacity:.84;margin-top:2px;line-height:1.2">'+(fCar?'জমা + আগের মাসের জমা':'বর্ডারদের জমা')+'</div></div>'
+    +'<div style="padding:9px 10px;border-radius:15px;color:#fff;background:'+(rem<0?'linear-gradient(160deg,#ff7a59,#e5484d)':'linear-gradient(160deg,#12b886,#0f9d6e)')+';box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px rgba(15,157,110,.24)"><div style="font-size:11px;font-weight:600;line-height:1.25;opacity:.92">মিল ফান্ড এ অবশিষ্ট মোট টাকা</div><div style="font-size:21px;font-weight:800;letter-spacing:-.6px;margin-top:3px;line-height:1.15">'+rem+' ৳</div><div style="font-size:9.5px;opacity:.84;margin-top:2px;line-height:1.2">ফান্ড − মোট খরচ</div></div></div>'
     +'<div class="stiles" style="grid-template-columns:repeat(2,1fr)"><div class="stile"><b>'+tb+' ৳</b><small>মোট মিলের বাজেট</small></div>'
     +'<div class="stile"><b>'+tx+' ৳</b><small>মোট এক্সট্রা খরচ হয়েছে</small></div>'
     +'<div class="stile" style="grid-column:1/-1"><b style="font-size:16px">'+tk+' (খালা) + '+tw+' (ওয়াইফাই) = '+tbl+' ৳</b><small>মোট বিল (খালা, ওয়াইফাই)</small></div>'
@@ -1554,14 +1554,26 @@ function rosPng(ms){
   for(var d=ms;d<=e;d=addDay(d,1)){
     var b=D.B.find(function(x){return x.id===(D.Z[d]||{}).by});
     var hh=holOf(d);
-    rows.push([sfmt(d),wd(d),hh?'ছুটি'+(hh.n?' · '+hh.n:''):(b?nm(b,ms.slice(0,7)):'—')]);
+    rows.push([sfmt(d),wd(d),hh?(hh.n||'ছুটি'):(b?nm(b,ms.slice(0,7)):'—'),!!hh]);
   }
   var half=Math.ceil(rows.length/2),cols=[rows.slice(0,half),rows.slice(half)];
   var CW=794,CH=1123,pad=22,gap=16,colW=(CW-pad*2-gap)/2;
-  var L2=['বাজারকারির তালিকা',mfmt(ms)],hy=hHt(L2),rh=Math.min(52,Math.floor((CH-hy-60)/(half+1)));
+  var L2=['বাজারকারির তালিকা',mfmt(ms)],hy=hHt(L2);
   var cw=[112,92,0];cw[2]=colW-cw[0]-cw[1];
+  var noteText='বিশেষ দ্রষ্টব্য: নির্ধারিত দিনে বাজারকারীকে বাজার করতে হবে অথবা অন্য কাউকে দিয়ে ম্যানেজ করে নিতে হবে, অন্যথায় ২০০ টাকা জরিমানা দিতে হবে।';
   mk(CW,CH,function(x){
     bg(x,CW,CH);hdr(x,CW,'জাইফা ছাত্রাবাস ৫ম তলাঃ মিল সিস্টেম',L2,ms.slice(0,7));
+    var nw=CW-pad*2,maxTw=nw-44;
+    x.font=F(600,15.5);
+    var words=noteText.split(' '),lines=[],cur='';
+    words.forEach(function(w){
+      var test=cur?(cur+' '+w):w;
+      if(x.measureText(test).width>maxTw&&cur){lines.push(cur);cur=w}
+      else cur=test;
+    });
+    if(cur)lines.push(cur);
+    var lineH=23,noteH=Math.max(64,lines.length*lineH+22);
+    var rh=Math.min(50,Math.floor((CH-hy-noteH-56)/(half+1)));
     var col=function(x0,list){
       var TH=rh*(list.length+1);card(x,x0,hy,colW,TH,18);
       x.save();rr(x,x0,hy,colW,TH,18);x.clip();
@@ -1570,15 +1582,38 @@ function rosPng(ms){
       y+=rh;
       list.forEach(function(r,j){
         var fri=r[1]==='শুক্রবার';
-        var hol=String(r[2]).indexOf('ছুটি')===0;
+        var hol=!!r[3];
         x.fillStyle=hol?'#ffe3a8':(fri?'#fff3dc':(j%2?'#fff':'#f6f8fe'));
         x.fillRect(x0,y,colW,rh);var c2=x0;
-        r.forEach(function(t,i){x.textAlign=i===1?'center':'left';x.font=F(i===2?700:(i===1?500:600),16);x.fillStyle=hol&&i===2?'#9a5f00':(i===1?(fri?'#b8730a':'#6a7487'):'#141a26');x.fillText(String(t),i===1?c2+cw[i]/2:c2+14,y+rh/2+6);c2+=cw[i]});
+        r.slice(0,3).forEach(function(t,i){x.textAlign=i===1?'center':'left';x.font=F(i===2?700:(i===1?500:600),16);x.fillStyle=hol&&i===2?'#9a5f00':(i===1?(fri?'#b8730a':'#6a7487'):'#141a26');x.fillText(String(t),i===1?c2+cw[i]/2:c2+14,y+rh/2+6);c2+=cw[i]});
         y+=rh;x.strokeStyle='rgba(30,50,120,.07)';x.lineWidth=1;x.beginPath();x.moveTo(x0,y);x.lineTo(x0+colW,y);x.stroke();
       });
       x.restore();
     };
-    col(pad,cols[0]);col(pad+colW+gap,cols[1]);ftr(x,CW,CH-24);
+    col(pad,cols[0]);col(pad+colW+gap,cols[1]);
+    var maxTH=rh*(half+1),ny=hy+maxTH+14;
+    x.save();x.shadowColor='rgba(217,119,6,.22)';x.shadowBlur=18;x.shadowOffsetY=6;
+    rr(x,pad,ny,nw,noteH,16);
+    var ng=x.createLinearGradient(pad,ny,pad+nw,ny+noteH);ng.addColorStop(0,'#fff8e1');ng.addColorStop(1,'#ffebb3');
+    x.fillStyle=ng;x.fill();x.restore();
+    x.save();rr(x,pad,ny,nw,noteH,16);x.clip();
+    var barG=x.createLinearGradient(0,ny,0,ny+noteH);barG.addColorStop(0,'#f59e0b');barG.addColorStop(1,'#d97706');
+    x.fillStyle=barG;x.fillRect(pad,ny,7,noteH);x.restore();
+    x.save();rr(x,pad+.75,ny+.75,nw-1.5,noteH-1.5,15.5);x.strokeStyle='rgba(217,119,6,.55)';x.lineWidth=1.5;x.stroke();x.restore();
+    var startY=ny+(noteH-lines.length*lineH)/2+17;
+    x.textAlign='left';
+    lines.forEach(function(ln,li){
+      var ly=startY+li*lineH;
+      if(li===0&&ln.indexOf('বিশেষ দ্রষ্টব্য:')===0){
+        var pfx='বিশেষ দ্রষ্টব্য:',rest=ln.slice(pfx.length);
+        x.font=F(800,15.5);x.fillStyle='#9a3412';x.fillText(pfx,pad+22,ly);
+        var pw=x.measureText(pfx).width;
+        x.font=F(600,15.5);x.fillStyle='#78350f';x.fillText(rest,pad+22+pw,ly);
+      }else{
+        x.font=F(600,15.5);x.fillStyle='#78350f';x.fillText(ln,pad+22,ly);
+      }
+    });
+    ftr(x,CW,CH-18);
   },'bazarkari-'+ms.slice(0,7)+'.png');
 }
 function setBy(d,v){if(holOf(d))return toast('এই দিন ছুটি — বাজারকারী সেট করা যাবে না');D.Z[d]=Object.assign(D.Z[d]||{},{by:v||null});if(save())rosRefresh()}
