@@ -593,6 +593,7 @@ function nfmt(d){return d?d.slice(8,10)+'-'+d.slice(5,7)+'-'+d.slice(0,4):''}
 function dpSync(el){var t=document.getElementById(el.id+'_t');if(t)t.textContent=el.value?nfmt(el.value):'দিন-মাস-বছর'}
 function dInp(id,val,min,onch){return '<div class="dp"><span class="dpv" id="'+id+'_t">'+(val?nfmt(val):'দিন-মাস-বছর')+'</span><input type="date" id="'+id+'" value="'+esc(val||'')+'"'+(min?' min="'+min+'"':'')+' onclick="try{this.showPicker()}catch(e){}" onchange="dpSync(this);'+(onch||'')+'"></div>'}
 function wd(d){return DAY[new Date(d+'T00:00:00Z').getUTCDay()]}
+function cfmt(d){return (+d.slice(8))+' '+MON[+d.slice(5,7)-1].slice(0,3)}
 
 function mgrForMonth(month){
   var h=D.s.mgrHistory&&D.s.mgrHistory[month];
@@ -608,6 +609,7 @@ function mgrLine(month){
 
 function modeOn(b,d){
   if(d<START_DATE)return'X';
+  if(b.nbz)return'X';
   if(d<st(b)||(b.l&&d>b.l))return'X';
   var mon=d.slice(0,7);
   if(isOff(b,mon))return'X';
@@ -648,7 +650,7 @@ function carryOf(b,mo){
 function glb(c){return c.k==='u'?'খালা বিল':c.lb}
 function sm(b,ms,noCarry){
   var to=mend(ms)<today()?mend(ms):today(),mo=ms.slice(0,7);var ml=0,h=[];
-  for(var d=ms;d<=to;d=addDay(d,1)){var x=modeOn(b,d);ml+=rate(b,d,x);if(!noCarry)h.push('<i class="m'+x+'">'+(+d.slice(8))+x+'</i>')}
+  for(var d=ms;d<=to;d=addDay(d,1)){var x=modeOn(b,d);ml+=rate(b,d,x);if(!noCarry)h.push('<i class="m'+x+'">'+cfmt(d)+' '+x+'</i>')}
   var pay=0,pl=[];
   for(var i=0;i<D.P.length;i++){
     var p=D.P[i];
@@ -656,7 +658,7 @@ function sm(b,ms,noCarry){
   }
   pl.sort(function(x,y){return x[0]<y[0]?-1:(x[0]>y[0]?1:0)});
   var ch=function(filter){
-    return D.G.filter(function(c){return filter(c)&&c.st==='added'&&c.date.slice(0,7)===mo&&c.al[b.id]!=null}).map(function(c){return [glb(c),c.al[b.id]]});
+    return D.G.filter(function(c){return filter(c)&&c.st==='added'&&c.date.slice(0,7)===mo&&c.al[b.id]!=null}).map(function(c){return [glb(c),c.al[b.id],c.date]});
   };
   var bl=ch(function(c){return c.k!=='e'}),ex=ch(function(c){return c.k==='e'});
   var s=function(a){return a.reduce(function(x,y){return x+y[1]},0)};
@@ -916,9 +918,9 @@ function gv(a){
 function vExp(){
   var mv=($('#mo')||{}).value||curM();if(mv<START_MONTH)mv=START_MONTH;var ms=mv+'-01';
   var html='<div style="display:flex;gap:8px;margin-bottom:14px"><input type="month" id="mo" value="'+mv+'" min="'+START_MONTH+'" onchange="vExp()" style="flex:1"><button class="btn sm" style="margin:0" onclick="expPng(\''+ms+'\')">সবার ছবি</button></div>';
-  html+=D.B.map(function(b){
+  html+=D.B.filter(function(b){return !(b.l&&b.l<today())}).map(function(b){
     var s=sm(b,ms);
-    var t=function(a){return a.length?a.map(function(x){return '<div class="row"><span>'+esc(x[0])+'</span><b>'+x[1]+'</b></div>'}).join(''):'<div class="row mute">—</div>'};
+    var t=function(a,dt){return a.length?a.map(function(x){return '<div class="row"><span>'+esc(x[0])+(dt?' <small class="mute">· '+cfmt(x[2])+'</small>':'')+'</span><b>'+x[1]+'</b></div>'}).join(''):'<div class="row mute">—</div>'};
     return '<div class="card"><div class="nm">'+esc(nm(b,mv))+'<small>রুম '+b.r+'</small>'+(b.ph?'<small>📱 <a href="tel:'+esc(b.ph)+'" style="color:inherit">'+esc(b.ph)+'</a></small>':'')+'</div>'
       +'<div class="bal '+(s.bal<0?'neg':'')+'">'+s.bal+' ৳<small>Available balance'+(mv>START_MONTH?' (আগের মাসের জমা সহ)':'')+'</small></div>'
       +(mv>START_MONTH?'<div class="row"><span>আগের মাস থেকে জমা (Carry forward)</span><b style="color:'+(s.carry<0?'var(--bad)':'var(--ok)')+'">'+s.carry+' ৳</b></div>':'')
@@ -927,13 +929,13 @@ function vExp(){
       +'<div class="row"><span>মিল খরচ (Meals)</span><b>'+s.ml+'</b></div>'
       +'<div class="row"><span>মিল সংখ্যা (F/N/D)</span><b>'+mc(b,ms)+'</b></div>'
       +'<div class="sec">বিল (খালার বেতন, ওয়াইফাই)<em class="chip '+(s.bl.length?'ok':'')+'">'+(s.bl.length?'যোগ হয়েছে':'এখনো যোগ হয়নি')+'</em></div>'+t(s.bl)
-      +'<div class="sec">এক্সট্রা খরচ</div>'+t(s.ex)+'<div class="sec">মিল ইতিহাস (দিন+F/N/D/X)</div><div class="h">'+(s.h.join('')||'—')+'</div></div>';
+      +'<div class="sec">এক্সট্রা খরচ</div>'+t(s.ex,1)+'<div class="sec">মিল ইতিহাস (দিন+F/N/D/X)</div><div class="h">'+(s.h.join('')||'—')+'</div></div>';
   }).join('');
   $('#main').innerHTML=html;
 }
 function expPng(ms){
   var T0=[0,0,0,0,0,0];
-  var rows=D.B.map(function(b){
+  var rows=D.B.filter(function(b){return !(b.l&&b.l<today())}).map(function(b){
     var s=sm(b,ms);
     var bs=s.bl.reduce(function(a,x){return a+x[1]},0),es=s.ex.reduce(function(a,x){return a+x[1]},0);
     var arr=[s.carry,s.pay,s.ml,bs,es,s.bal];arr.forEach(function(v,i){T0[i]+=v});
@@ -956,7 +958,7 @@ function drawMV(){
   if(!d||d<START_DATE){d=START_DATE;$('#vdt').value=d;dpSync($('#vdt'))}
   var c=cnt(d),M={F:'F · পূর্ণ',N:'N · রাত হাফ',D:'D · দুপুর হাফ',X:'X · বন্ধ'},CL={F:'ok',N:'warn',D:'warn',X:''};
   $('#vbgt').innerHTML='<span><b>'+dfmt(d)+'</b> · '+wd(d)+'<br><small class="mute">সকাল '+c.m+' · দুপুর '+c.u+' · রাত '+c.n+' · খালা '+c.kh+' জন (বাজেটের ভেতরেই)</small></span><b style="font-size:20px">'+c.sug+' ৳</b>';
-  $('#vml').innerHTML=D.B.map(function(b){
+  $('#vml').innerHTML=D.B.filter(function(b){return !b.nbz}).map(function(b){
     var m=modeOn(b,d);
     return '<div class="mr"><span>'+esc(nm(b,d.slice(0,7)))+' <small class="mute">'+b.r+'</small></span><em class="chip '+CL[m]+'">'+M[m]+'</em></div>';
   }).join('');
@@ -976,7 +978,7 @@ function bgt(){
 function effD(){var d=$('#mdt').value;if(!d||d<minD()){d=minD();$('#mdt').value=d;dpSync($('#mdt'))}return d}
 function drawM(){
   var d=effD(),M={F:'F · পূর্ণ',N:'N · রাত হাফ',D:'D · দুপুর হাফ',X:'X · বন্ধ'};
-  $('#ml').innerHTML=D.B.map(function(b){
+  $('#ml').innerHTML=D.B.filter(function(b){return !b.nbz}).map(function(b){
     return '<div class="mr"><span>'+esc(nm(b))+' <small class="mute">'+b.r+'</small></span><select onchange="setM(\''+b.id+'\',this.value)">'+Object.keys(M).map(function(k){return '<option value="'+k+'" '+(modeOn(b,d)===k?'selected':'')+'>'+M[k]+'</option>'}).join('')+'</select></div>';
   }).join('');
   bgt();
@@ -1260,7 +1262,7 @@ function sChg(){
       return '<div class="card"><div class="row"><b>'+esc(glb(c))+'</b><span>'+dfmt(c.date)+'</span></div>'
         +'<div class="row"><span>'+info+'</span><em class="chip '+(c.st==='added'?'ok':'')+'">'+(c.st==='added'?('অ্যাড করা হয়েছে'+(c.at?' '+dfmt(c.at):'')):'অ্যাড করা হয়নি')+'</em></div>'
         +(c.st==='added'?'<button class="btn r sm" onclick="revC(\''+c.id+'\')">ফেরত নিন (Revert)</button>'
-          :'<button class="btn sm" onclick="askAdd(\''+c.id+'\')">বর্ডার বেছে নিন</button><button class="btn g sm" onclick="delC(\''+c.id+'\')">মুছুন</button>')
+          :'<button class="btn sm" onclick="doAdd(\''+c.id+'\')">অ্যাড করুন</button><button class="btn g sm" onclick="delC(\''+c.id+'\')">মুছুন</button>')
         +'</div>';
     }).join('');
   $('#sub').innerHTML=html;
@@ -1276,7 +1278,7 @@ function newC(){
     var a=+$('#ca').value;
     if(!a||a<=0)return toast('মোট পরিমাণ লিখুন');
     D.G.push({id:uid(),k:k,lb:lb,date:cd,tot:a,st:'draft',al:{}});
-    if(save()){toast('ড্রাফট তৈরি হয়েছে — "বর্ডার বেছে নিন" চাপুন');sChg()}
+    if(save()){toast('ড্রাফট তৈরি হয়েছে — "অ্যাড করুন" চাপুন');sChg()}
   }else{
     var inputs=document.querySelectorAll('.ind-amt');
     var al={},tot=0,cnt2=0;
@@ -1312,6 +1314,18 @@ function doAdd(id){
     c.st='added';c.at=today();
   }
   if(save()){$('#md').innerHTML='';toast('সবার হিসাবে যোগ হয়েছে');sChg()}
+}
+function doAdd(id){
+  var c=D.G.find(function(x){return x.id===id});if(!c)return;
+  if(!c.individual){
+    var L2=act(c.date).filter(function(b){return c.k==='e'?!b.nbz:true});
+    if(!L2.length)return toast('কোনো বর্ডার নেই');
+    c.al={};
+    if(c.per!=null){L2.forEach(function(b){c.al[b.id]=c.per})}
+    else{var p=Math.floor(c.tot/L2.length),r=c.tot%L2.length;L2.forEach(function(b,i){c.al[b.id]=p+(i<r?1:0)})}
+  }
+  c.st='added';c.at=today();
+  if(save()){toast('সবার হিসাবে যোগ হয়েছে');sChg()}
 }
 function revC(id){
   if(!confirm('ফেরত নিলে সবার হিসাব থেকে সরে যাবে। নিশ্চিত?'))return;
@@ -1369,7 +1383,7 @@ function sBor(){
     +'<label>মোবাইল নম্বর (11 digits, starting with 01)</label><input id="bph" type="tel" inputmode="numeric" maxlength="11" placeholder="01XXXXXXXXX">'
     +'<button class="btn" onclick="addBorder()">যোগ করুন</button></div>'
     +'<div class="card"><h2>সব বর্ডার <small>'+cur.length+' জন · রুম নম্বর অনুযায়ী</small></h2>'
-    +'<div class="hint"><b>বাজারকারি নয়:</b> বাজার করবেন না এবং বাজারকারির তালিকায় আসবেন না; তবে ওয়াইফাই বিল, খালা বিল ও মিলের হিসাব আগের মতোই তার নামে থাকবে। <b>স্থায়ী ভাবে সরান:</b> ভবিষ্যতে আর হিসাবে আসবেন না, পুরোনো তথ্য থেকে যাবে; নিচে "বিদায়ী বর্ডার" অংশে দেখাবে।</div>'
+    +'<div class="hint"><b>বাজারকারি নয়:</b> বাজার করবেন না, তার মিল চলবে না এবং এক্সট্রা খরচ কাটা হবে না; ওয়াইফাই ও খালা বিল আগের মতোই কাটা হবে। <b>স্থায়ী ভাবে সরান:</b> ভবিষ্যতে আর হিসাবে আসবেন না, পুরোনো তথ্য থেকে যাবে; নিচে "বিদায়ী বর্ডার" অংশে দেখাবে।</div>'
     +(list||'<p class="mute">কোনো বর্ডার নেই</p>')+'</div>'
     +(left.length?'<div class="card"><h2>বিদায়ী বর্ডার <small>'+left.length+' জন · যারা চলে গেছেন</small></h2>'+leftList+'</div>':'');
   $('#sub').innerHTML=html;
@@ -1411,7 +1425,7 @@ function savePh(id){
 function toggleNbz(id){
   var b=D.B.find(function(x){return x.id===id});if(!b)return;
   if(!b.nbz){
-    if(!confirm(nm(b)+' কে "বাজারকারি নয়" করবেন? আজ ও ভবিষ্যতের বাজারকারির তালিকা থেকে তার নাম সরে যাবে। বিল ও মিলের হিসাব আগের মতোই থাকবে।'))return;
+    if(!confirm(nm(b)+' কে "বাজারকারি নয়" করবেন? তার মিল বন্ধ হবে, এক্সট্রা খরচ কাটা হবে না এবং বাজারকারির তালিকা থেকে নাম সরে যাবে। ওয়াইফাই ও খালা বিল আগের মতোই কাটা হবে।'))return;
     b.nbz=1;
     var td=today();
     Object.keys(D.Z).forEach(function(d){
