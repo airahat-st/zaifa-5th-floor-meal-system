@@ -1292,29 +1292,9 @@ function newC(){
   }
 }
 
-function askAdd(id){
-  var c=D.G.find(function(x){return x.id===id});
-  var rows=act(c.date).map(function(b){return '<label style="display:flex;gap:10px;align-items:center;margin:0;padding:8px 0;font-size:15px;color:var(--ink)"><input type="checkbox" class="ex" value="'+esc(b.id)+'" checked> '+esc(nm(b))+'</label>'}).join('');
-  $('#md').innerHTML='<div class="modal"><div><h2>'+esc(glb(c))+' — কাদের হিসাবে যোগ হবে?</h2><p class="mute" style="font-size:13px">যাদের বাদ দিতে চান তাদের টিক তুলে দিন। মোট '+c.tot+' ৳ সমানভাগে ভাগ হবে।</p>'
-    +rows
-    +'<button class="btn" onclick="doAdd(\''+id+'\')">অ্যাড করুন</button><button class="btn g" onclick="$(\'#md\').innerHTML=\'\'">বাতিল</button></div></div>';
-}
 
-function doAdd(id){
-  var c=D.G.find(function(x){return x.id===id});
-  if(c.individual){
-    c.st='added';c.at=today();
-  }else{
-    var ids=[].slice.call(document.querySelectorAll('.ex:checked')).map(function(x){return x.value});
-    var L2=act(c.date).filter(function(b){return ids.indexOf(b.id)>=0});
-    if(!L2.length)return toast('কাউকে বেছে নিন');
-    c.al={};
-    if(c.per!=null){L2.forEach(function(b){c.al[b.id]=c.per})}
-    else{var p=Math.floor(c.tot/L2.length),r=c.tot%L2.length;L2.forEach(function(b,i){c.al[b.id]=p+(i<r?1:0)})}
-    c.st='added';c.at=today();
-  }
-  if(save()){$('#md').innerHTML='';toast('সবার হিসাবে যোগ হয়েছে');sChg()}
-}
+
+
 function doAdd(id){
   var c=D.G.find(function(x){return x.id===id});if(!c)return;
   if(!c.individual){
@@ -1421,7 +1401,7 @@ function savePh(id){
   b.ph=ph;
   if(save()){closeMd();toast('মোবাইল নম্বর সেভ হয়েছে');sBor()}
 }
-/* বাজারকারি নয় / বাজারকারি করুন — মিল, ওয়াইফাই ও খালা বিলে কোনো পরিবর্তন হয় না */
+/* বাজারকারি নয় — মিল বন্ধ, এক্সট্রা কাটা হবে না; ওয়াইফাই ও খালা বিল আগের মতোই */
 function toggleNbz(id){
   var b=D.B.find(function(x){return x.id===id});if(!b)return;
   if(!b.nbz){
