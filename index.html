@@ -650,7 +650,7 @@ function carryOf(b,mo){
 function glb(c){return c.k==='u'?'খালা বিল':c.lb}
 function sm(b,ms,noCarry){
   var to=mend(ms)<today()?mend(ms):today(),mo=ms.slice(0,7);var ml=0,h=[];
-  for(var d=ms;d<=to;d=addDay(d,1)){var x=modeOn(b,d);ml+=rate(b,d,x);if(!noCarry)h.push('<i class="m'+x+'">'+cfmt(d)+' '+x+'</i>')}
+  for(var d=ms;d<=to;d=addDay(d,1)){var x=modeOn(b,d);ml+=rate(b,d,x);if(!noCarry)h.push('<i class="m'+x+'">'+(+d.slice(8))+x+'</i>')}
   var pay=0,pl=[];
   for(var i=0;i<D.P.length;i++){
     var p=D.P[i];
