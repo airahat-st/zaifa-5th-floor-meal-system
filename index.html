@@ -1058,7 +1058,7 @@ function vExp(){
       +'<div class="row"><span>মিল খরচ (Meals)</span><b>'+s.ml+'</b></div>'
       +'<div class="row"><span>মিল সংখ্যা (F/N/D)</span><b>'+mc(b,ms)+'</b></div>'
       +'<div class="sec">বিল (খালার বেতন, ওয়াইফাই)<em class="chip '+(s.bl.length?'ok':'')+'">'+(s.bl.length?'যোগ হয়েছে':'এখনো যোগ হয়নি')+'</em></div>'+t(s.bl)
-      +'<div class="sec">এক্সট্রা খরচ</div>'+t(s.ex,1)+'<div class="sec">মিল ইতিহাস (দিন+F/N/D/X)</div><div class="h">'+(s.h.join('')||'—')+'</div></div>';
+      +'<div class="sec">এক্সট্রা খরচ</div>'+t(s.ex,1)+'<div class="sec">মিল ইতিহাস</div><div style="font-size:11px;color:var(--mut);margin-top:2px;line-height:1.4">যেমন: 1F = ১ তারিখ পূর্ণ মিল (F=পূর্ণ, N=রাত, D=দুপুর, X=বন্ধ)</div><div class="h">'+(s.h.join('')||'—')+'</div></div>';
   }).join('');
   $('#main').innerHTML=html;
 }
@@ -1602,7 +1602,7 @@ function rosHtml(){
       +'<span class="wk">'+wd(d)+'</span>'
       +(isToday?'<span class="today-badge">আজ</span>':'')
       +'</div>'
-      +'<div class="ros-who">'+who+(z.gi!=null?'<span class="amt">'+z.gi+' ৳</span>':'')+'</div>'
+      +'<div class="ros-who">'+who+'</div>'
       +'</div>';
   }).join('');
   var mgrBlock='';
