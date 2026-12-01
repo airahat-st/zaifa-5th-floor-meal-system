@@ -956,16 +956,25 @@ function vExp(){
   $('#main').innerHTML=html;
 }
 function expPng(ms){
-  var T0=[0,0,0,0,0,0];
+  var mo=ms.slice(0,7),cfMap=(D.CF&&D.CF[mo])||{};
+  var hasCF=Object.keys(cfMap).some(function(k){return (+cfMap[k]||0)!==0});
+  var T0=hasCF?[0,0,0,0,0,0]:[0,0,0,0,0];
   var rows=D.B.filter(function(b){return !(b.l&&b.l<today())}).sort(roomCmp).map(function(b){
     var s=sm(b,ms);
     var bs=s.bl.reduce(function(a,x){return a+x[1]},0),es=s.ex.reduce(function(a,x){return a+x[1]},0);
-    var arr=[s.carry,s.pay,s.ml,bs,es,s.bal];arr.forEach(function(v,i){T0[i]+=v});
-    return [nm(b,ms.slice(0,7)),s.carry,s.pay,s.ml+' ('+mc(b,ms)+')',bs,es,s.bal];
+    var arr=hasCF?[s.carry,s.pay,s.ml,bs,es,s.bal]:[s.pay,s.ml,bs,es,s.bal];
+    arr.forEach(function(v,i){T0[i]+=v});
+    return hasCF
+      ?[nm(b,mo),s.carry,s.pay,s.ml+' ('+mc(b,ms)+')',bs,es,s.bal]
+      :[nm(b,mo),s.pay,s.ml+' ('+mc(b,ms)+')',bs,es,s.bal];
   });
-  tblPng('জাইফা ছাত্রাবাস ৫ম তলাঃ মিল সিস্টেম',['ব্যক্তিগত খরচ',mfmt(ms)],ms.slice(0,7),
-    ['নাম','গত-মাসের অবশিষ্ট','প্রদত্ত টাকা','মিল খরচ (F/N/D)','বিল (খালার বেতন, ওয়াইফাই)','এক্সট্রা','অবশিষ্ট ব্যালেন্স'],
-    rows,[150,150,110,230,230,80,160],['l','r','r','r','r','r','r'],'expense-'+ms.slice(0,7)+'.png',['মোট'].concat(T0));
+  var head=hasCF
+    ?['নাম','গত-মাসের অবশিষ্ট','প্রদত্ত টাকা','মিল খরচ (F/N/D)','বিল (খালার বেতন, ওয়াইফাই)','এক্সট্রা','অবশিষ্ট ব্যালেন্স']
+    :['নাম','প্রদত্ত টাকা','মিল খরচ (F/N/D)','বিল (খালার বেতন, ওয়াইফাই)','এক্সট্রা','অবশিষ্ট ব্যালেন্স'];
+  var wd_=hasCF?[150,150,110,230,230,80,160]:[150,110,230,230,80,160];
+  var al=hasCF?['l','r','r','r','r','r','r']:['l','r','r','r','r','r'];
+  tblPng('জাইফা ছাত্রাবাস ৫ম তলাঃ মিল সিস্টেম',['ব্যক্তিগত খরচ',mfmt(ms)],mo,
+    head,rows,wd_,al,'expense-'+mo+'.png',['মোট'].concat(T0));
 }
 
 function vMealView(){
