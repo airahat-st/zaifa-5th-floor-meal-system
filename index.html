@@ -370,7 +370,16 @@ function norm(x){
   x.KH=Array.isArray(x.KH)?x.KH:Object.values(x.KH||{});
   x.Z=(x.Z&&typeof x.Z==='object')?x.Z:{};
   delete x.CF;
-  x.G.forEach(function(c){if(!c.al)c.al={}});
+  x.G.forEach(function(c){
+    if(!c.al)c.al={};
+    if(c.k==='e'&&c.st==='added'&&!c.individual&&c.per==null&&c.tot>0){
+      var ks=Object.keys(c.al);
+      if(ks.length){
+        var eq=Math.round((c.tot/ks.length)*100)/100;
+        ks.forEach(function(k){c.al[k]=eq});
+      }
+    }
+  });
   return x;
 }
 
@@ -381,6 +390,7 @@ if(!D)D=norm(null);
 function $(q){return document.querySelector(q)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function uid(){return Math.random().toString(36).slice(2,9)}
+function rnd(v){return Math.round((+v||0)*100)/100}
 function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(function(){t.classList.remove('on')},2400)}
 function setSync(cls,txt){var el=$('#sync');if(!el)return;el.className='sync '+(cls||'');el.querySelector('span').textContent=txt}
 
@@ -779,7 +789,7 @@ function sm(b,ms,noCarry){
   var bl=ch(function(c){return c.k!=='e'}),ex=ch(function(c){return c.k==='e'});
   var s=function(a){return a.reduce(function(x,y){return x+y[1]},0)};
   var carry=noCarry?0:carryOf(b,mo);
-  return {ml:ml,pay:pay,pays:pl,bl:bl,ex:ex,h:h,carry:carry,bal:carry+pay-ml-s(bl)-s(ex)};
+  return {ml:rnd(ml),pay:rnd(pay),pays:pl,bl:bl,ex:ex,h:h,carry:rnd(carry),bal:rnd(carry+pay-ml-s(bl)-s(ex))};
 }
 function mc(b,ms){
   var to=mend(ms)<today()?mend(ms):today();var f=0,n=0,d=0;
@@ -1081,8 +1091,8 @@ function expPng(ms){
   var mo=ms.slice(0,7),T0=[0,0,0,0,0];
   var rows=expB(ms).map(function(b){
     var s=sm(b,ms);
-    var bs=s.bl.reduce(function(a,x){return a+x[1]},0),es=s.ex.reduce(function(a,x){return a+x[1]},0);
-    var arr=[s.pay,s.ml,bs,es,s.bal];arr.forEach(function(v,i){T0[i]+=v});
+    var bs=rnd(s.bl.reduce(function(a,x){return a+x[1]},0)),es=rnd(s.ex.reduce(function(a,x){return a+x[1]},0));
+    var arr=[s.pay,s.ml,bs,es,s.bal];arr.forEach(function(v,i){T0[i]=rnd(T0[i]+v)});
     return [nm(b,mo),s.pay,s.ml+' ('+mc(b,ms)+')',bs,es,s.bal];
   });
   tblPng('জাইফা ছাত্রাবাস ৫ম তলাঃ মিল সিস্টেম',['ব্যক্তিগত খরচ',mfmt(ms)],mo,
@@ -1454,6 +1464,7 @@ function doAdd(id){
     if(!L2.length)return toast('কোনো বর্ডার নেই');
     c.al={};
     if(c.per!=null){L2.forEach(function(b){c.al[b.id]=c.per})}
+    else if(c.k==='e'){var eq=rnd(c.tot/L2.length);L2.forEach(function(b){c.al[b.id]=eq})}
     else{var p=Math.floor(c.tot/L2.length),r=c.tot%L2.length;L2.forEach(function(b,i){c.al[b.id]=p+(i<r?1:0)})}
   }
   c.st='added';c.at=today();
@@ -1640,7 +1651,7 @@ function rosHtml(){
     +'<div class="card" style="padding:12px"><div class="ros-list">'+cardsHtml+'</div></div>';
 }
 function itemNote(g){
-  var v=Object.keys(g.al||{}).map(function(k){return +g.al[k]||0}),n=v.length,tot=v.reduce(function(a,b){return a+b},0);
+  var v=Object.keys(g.al||{}).map(function(k){return +g.al[k]||0}),n=v.length,tot=rnd(v.reduce(function(a,b){return a+b},0));
   var mn=Math.min.apply(null,v),mx=Math.max.apply(null,v);
   var how=!n?'':(mx===mn?n+' জন × '+mn+' ৳':(mx-mn<=1?n+' জন × প্রায় '+Math.round(tot/n)+' ৳':n+' জনের আলাদা আলাদা পরিমাণ'));
   return '<b>'+esc(glb(g))+'</b> — '+tot+' ৳ কাটা হয়েছে'+(how?' ('+how+')':'');
@@ -1651,7 +1662,7 @@ function vSum(){
   if(!SUMM||oldMs.indexOf(SUMM)<0)SUMM=oldMs[0];
   var mv=SUMP?SUMM:cm,ms=mv+'-01',e=mend(ms),td=today();
   var tb=0,tbl=0,tx=0,tt=0,tk=0,tw=0,rows='';
-  var sumAl=function(g){var t=0;Object.keys(g.al||{}).forEach(function(k){t+=+g.al[k]||0});return t};
+  var sumAl=function(g){var t=0;Object.keys(g.al||{}).forEach(function(k){t+=+g.al[k]||0});return rnd(t)};
   for(var d=ms;d<=e;d=addDay(d,1)){
     var live=d<=td&&d>=START_DATE;
     var cc=live?cnt(d):null;
@@ -1661,8 +1672,8 @@ function vSum(){
     var z=D.Z[d]||{},bb=D.B.find(function(x){return x.id===z.by});
     var fc=0,nc=0,dc=0;
     if(live){D.B.forEach(function(b){var md=modeOn(b,d);if(md==='F')fc++;else if(md==='N')nc++;else if(md==='D')dc++});tb+=cc.sug}
-    tbl+=bt;tx+=xt;bs.forEach(function(g){if(g.k==='u')tk+=sumAl(g);else if(g.k==='i')tw+=sumAl(g)});
-    var dt=(live?cc.sug:0)+xt+bt;tt+=dt;
+    tbl=rnd(tbl+bt);tx=rnd(tx+xt);bs.forEach(function(g){if(g.k==='u')tk=rnd(tk+sumAl(g));else if(g.k==='i')tw=rnd(tw+sumAl(g))});
+    var dt=rnd((live?cc.sug:0)+xt+bt);tt=rnd(tt+dt);
     var cls='srow'+(d===td?' td':'')+(d>td?' fu':'');
     var notes=(bs.length||xs.length)?'<div class="snote">'
       +xs.map(function(g){return '<div><i class="tg x">এক্সট্রা</i>'+itemNote(g)+'</div>'}).join('')
@@ -1679,7 +1690,7 @@ function vSum(){
   var fPay=0,fCar=0;
   D.P.forEach(function(p){if(!p.v&&p.day.slice(0,7)===mv)fPay+=+p.a||0});
   D.B.forEach(function(b){fCar+=carryOf(b,mv)});
-  var fund=fPay+fCar,rem=fund-tt;
+  var fund=rnd(fPay+fCar),rem=rnd(fund-tt);
   var olderSel=SUMP
     ?'<select id="summo" onchange="SUMM=this.value;vSum()" style="margin-bottom:6px">'+oldMs.map(function(m,idx){return '<option value="'+m+'"'+(m===SUMM?' selected':'')+'>'+mfmt(m+'-01')+(idx===0?' (গত মাস)':'')+'</option>'}).join('')+'</select>'
     :'';
