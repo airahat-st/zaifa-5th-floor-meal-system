@@ -266,6 +266,19 @@ nav.drag .ind{transform:translateX(var(--px,0px))}
 
 
 
+
+/* Meal mode color coding (F=green, N=dark navy blue, D=sun yellow, X=red) */
+.chip.mf,.mr select.mf{background:linear-gradient(135deg,#10b981,#059669)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 10px rgba(5,150,105,.24)!important}
+.chip.mn,.mr select.mn{background:linear-gradient(135deg,#172554,#1e3a8a)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 10px rgba(23,37,84,.32)!important}
+.chip.md,.mr select.md{background:linear-gradient(135deg,#fde047,#facc15)!important;color:#713f12!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 3px 10px rgba(234,179,8,.28)!important}
+.chip.mx,.mr select.mx{background:linear-gradient(135deg,#ef4444,#dc2626)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 10px rgba(220,38,38,.26)!important}
+.mr select.msel{font-weight:700;border:0}
+.mr select.mf,.mr select.mn,.mr select.mx{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E"),linear-gradient(135deg,#10b981,#059669)!important;background-repeat:no-repeat,no-repeat;background-position:right 12px center,0 0}
+.mr select.mn{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E"),linear-gradient(135deg,#172554,#1e3a8a)!important}
+.mr select.mx{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E"),linear-gradient(135deg,#ef4444,#dc2626)!important}
+.mr select.md{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23713f12' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E"),linear-gradient(135deg,#fde047,#facc15)!important;background-repeat:no-repeat,no-repeat;background-position:right 12px center,0 0}
+.mr select.msel option{background:#fff;color:#141a26;font-weight:600}
+
 /* ===== Designed & built by footer ===== */
 .dev-foot{position:relative;margin:14px auto 6px;padding:16px;border-radius:26px;background:linear-gradient(155deg,rgba(255,255,255,.68),rgba(255,255,255,.38) 55%,rgba(255,255,255,.54));border:1px solid rgba(255,255,255,.78);box-shadow:var(--lg-edge),0 8px 24px rgba(40,55,130,.11);display:flex;flex-direction:column;gap:12px}
 .dev-kicker{font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--mut);display:flex;align-items:center;gap:6px}
@@ -1085,7 +1098,7 @@ function vMealView(){
 function drawMV(){
   var d=$('#vdt').value;
   if(!d||d<START_DATE){d=START_DATE;$('#vdt').value=d;dpSync($('#vdt'))}
-  var c=cnt(d),M={F:'F · পূর্ণ',N:'N · রাত হাফ',D:'D · দুপুর হাফ',X:'X · বন্ধ'},CL={F:'ok',N:'warn',D:'warn',X:''};
+  var c=cnt(d),M={F:'F · পূর্ণ',N:'N · রাত হাফ',D:'D · দুপুর হাফ',X:'X · বন্ধ'},CL={F:'mf',N:'mn',D:'md',X:'mx'};
   $('#vbgt').innerHTML='<span><b>'+dfmt(d)+'</b> · '+wd(d)+'<br><small class="mute">সকাল '+c.m+' · দুপুর '+c.u+' · রাত '+c.n+' · খালা '+c.kh+' জন (বাজেটের ভেতরেই)</small></span><b style="font-size:20px">'+c.sug+' ৳</b>';
   var vko=khOffOn(d);
   $('#vml').innerHTML=khOffBanner(vko,d)+D.B.filter(function(b){return !b.nbz}).map(function(b){
@@ -1107,14 +1120,19 @@ function bgt(){
 }
 function effD(){var d=$('#mdt').value;if(!d||d<minD()){d=minD();$('#mdt').value=d;dpSync($('#mdt'))}return d}
 function drawM(){
-  var d=effD(),M={F:'F · পূর্ণ',N:'N · রাত হাফ',D:'D · দুপুর হাফ',X:'X · বন্ধ'};
+  var d=effD(),M={F:'F · পূর্ণ',N:'N · রাত হাফ',D:'D · দুপুর হাফ',X:'X · বন্ধ'},CL={F:'mf',N:'mn',D:'md',X:'mx'};
   var mko=khOffOn(d);
   $('#ml').innerHTML=khOffBanner(mko,d)+D.B.filter(function(b){return !b.nbz}).map(function(b){
-    return '<div class="mr"><span>'+esc(nm(b))+' <small class="mute">'+b.r+'</small></span><select onchange="setM(\''+b.id+'\',this.value)">'+Object.keys(M).map(function(k){return '<option value="'+k+'" '+(modeOn(b,d)===k?'selected':'')+'>'+M[k]+'</option>'}).join('')+'</select></div>';
+    var cur=modeOn(b,d);
+    return '<div class="mr"><span>'+esc(nm(b))+' <small class="mute">'+b.r+'</small></span><select class="msel '+CL[cur]+'" onchange="setM(\''+b.id+'\',this.value,this)">'+Object.keys(M).map(function(k){return '<option value="'+k+'" '+(cur===k?'selected':'')+'>'+M[k]+'</option>'}).join('')+'</select></div>';
   }).join('');
   bgt();
 }
-function setM(id,m){var d=effD();D.C.push({b:id,f:d,m:m,t:Date.now()});if(save()){bgt();toast(dfmt(d)+' থেকে কার্যকর — সেভ হয়েছে')}}
+function setM(id,m,el){
+  var d=effD();D.C.push({b:id,f:d,m:m,t:Date.now()});
+  if(el){var CL={F:'mf',N:'mn',D:'md',X:'mx'};el.className='msel '+(CL[m]||'')}
+  if(save()){bgt();toast(dfmt(d)+' থেকে কার্যকর — সেভ হয়েছে')}
+}
 
 function vMore(){
   var S=[['pay','টাকা জমা'],['chg','বিল / এক্সট্রা'],['kha','খালা পেমেন্ট'],['set','মিল রেট'],['rat','ফিস্ট / স্পেশাল রেট'],['hol','ছুটি / মিল বন্ধ'],['bor','বর্ডার'],['bak','ব্যাকআপ এবং ডেটা ক্লিন']];
