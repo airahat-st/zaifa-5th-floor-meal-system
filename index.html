@@ -1795,35 +1795,57 @@ function autoRos(ms){
 }
 
 /* holiday & khala leave panel */
-function khSlotTxt(s){return s==='N'?'রাত (Night)':'দুপুর (Day — পরের দিন)'}
+var KHM=0;
 function khPrev(){
-  var f=$('#khf')&&$('#khf').value,fs=$('#khfs')&&$('#khfs').value,t=$('#kht')&&$('#kht').value,ts=$('#khts')&&$('#khts').value,el=$('#khprev');
-  if(!el||!f||!t)return;
-  if(t<f||(t===f&&fs==='D'&&ts==='N')){el.innerHTML='<span style="color:var(--bad)">শেষের তারিখ/বেলা শুরুর আগে হতে পারে না।</span>';return}
-  var resume=ts==='N'?(dfmt(t)+' এর সকাল ও দুপুর (পরের দিন)'):(dfmt(addDay(t,1))+' এর রাত');
-  el.innerHTML='<b>বন্ধ থাকবে:</b> '+dfmt(f)+' ('+khSlotTxt(fs)+') থেকে '+dfmt(t)+' ('+khSlotTxt(ts)+') পর্যন্ত।<br><b>খালা রান্না শুরু করবেন:</b> '+resume+' থেকে।';
+  var el=$('#khprev');if(!el)return;
+  if(!KHM){
+    var d=$('#khd')&&$('#khd').value,m=$('#khm')&&$('#khm').value;
+    if(!d)return;
+    var txt=m==='F'
+      ?'<b>'+sfmt(d)+':</b> পূর্ণ দিন (রাত + দুপুর) মিল ও বাজার বন্ধ থাকবে।'
+      :(m==='N'
+        ?'<b>'+sfmt(d)+':</b> শুধু রাতের মিল বন্ধ থাকবে (দুপুরের মিল ও পরের দিন সকালে বাজার চলবে)।'
+        :'<b>'+sfmt(d)+':</b> শুধু দুপুরের মিল বন্ধ থাকবে (রাতের মিল ও বাজার চলবে)।');
+    el.innerHTML=txt;
+    return;
+  }
+  var f=$('#khf')&&$('#khf').value,fs=$('#khfs')&&$('#khfs').value,t=$('#kht')&&$('#kht').value,ts=$('#khts')&&$('#khts').value;
+  if(!f||!t)return;
+  if(t<f||(t===f&&fs==='D'&&ts==='N')){el.innerHTML='<span style="color:var(--bad)">শেষ তারিখ/বেলা শুরুর আগে হতে পারে না।</span>';return}
+  var s1=fs==='N'?'রাত':'দুপুর',s2=ts==='N'?'রাত':'দুপুর';
+  var resume=ts==='N'?(sfmt(t)+' এর দুপুর'):(sfmt(addDay(t,1))+' এর রাত');
+  el.innerHTML='<b>বন্ধ:</b> '+sfmt(f)+' ('+s1+') থেকে '+sfmt(t)+' ('+s2+') পর্যন্ত।<br><b>আবার রান্না শুরু:</b> '+resume+' থেকে।';
 }
 function sHol(){
   var l=D.H.slice().sort(function(a,b){return a.f<b.f?1:(a.f>b.f?-1:0)});
   var kl=D.KH.slice().sort(function(a,b){return a.f<b.f?1:(a.f>b.f?-1:0)});
   var td=today();
-  $('#sub').innerHTML='<div class="card"><h2>খালার ছুটি / অনুপস্থিতি</h2>'
-    +'<div class="hint">খালা ব্যক্তিগত কারণে এক বেলা (শুধু রাত বা শুধু দুপুর), পূর্ণ দিন, অথবা একাধিক দিন (যেমন ২ ডিসেম্বরের রাত থেকে ৩ ডিসেম্বরের রাত পর্যন্ত) আসতে না পারলে এখান থেকে সেট করুন।<br><b>মিলের নিয়ম:</b> ১ তারিখের মিল = ১ তারিখের রাত + ২ তারিখের সকাল ও দুপুর। শুধু রাত বন্ধ থাকলে পূর্ণ মিল (F) অটো দুপুর হাফ (D) হবে; শুধু দুপুর বন্ধ থাকলে রাত হাফ (N) হবে।</div>'
-    +'<label>শুরুর তারিখ ও বেলা (যে বেলা থেকে খালা আসবেন না)</label>'
-    +'<div style="display:grid;grid-template-columns:1.1fr 1fr;gap:8px">'
-    +dInp('khf',td,'','if($(\'#kht\').value<this.value){$(\'#kht\').value=this.value;dpSync($(\'#kht\'))}khPrev()')
-    +'<select id="khfs" onchange="khPrev()"><option value="N">রাত (Night)</option><option value="D">দুপুর (Day)</option></select></div>'
-    +'<label>শেষ তারিখ ও বেলা (যে বেলা পর্যন্ত খালা আসবেন না)</label>'
-    +'<div style="display:grid;grid-template-columns:1.1fr 1fr;gap:8px">'
-    +dInp('kht',td,'','khPrev()')
-    +'<select id="khts" onchange="khPrev()"><option value="N">রাত (Night)</option><option value="D" selected>দুপুর (Day)</option></select></div>'
+  var khBody=!KHM
+    ?('<label>কোন তারিখে খালার ছুটি?</label>'+dInp('khd',td,'','khPrev()')
+      +'<label>কোন বেলার ছুটি?</label>'
+      +'<select id="khm" onchange="khPrev()"><option value="F">পূর্ণ দিন (Full — রাত + দুপুর)</option><option value="N">শুধু রাত (Night)</option><option value="D">শুধু দুপুর (Day)</option></select>')
+    :('<label>কোন দিন ও বেলা থেকে বন্ধ?</label>'
+      +'<div style="display:grid;grid-template-columns:1.1fr 1fr;gap:8px">'
+      +dInp('khf',td,'','if($(\'#kht\').value<this.value){$(\'#kht\').value=this.value;dpSync($(\'#kht\'))}khPrev()')
+      +'<select id="khfs" onchange="khPrev()"><option value="N">রাত (Night)</option><option value="D">দুপুর (Day)</option></select></div>'
+      +'<label>কোন দিন ও বেলা পর্যন্ত বন্ধ?</label>'
+      +'<div style="display:grid;grid-template-columns:1.1fr 1fr;gap:8px">'
+      +dInp('kht',addDay(td,1),'','khPrev()')
+      +'<select id="khts" onchange="khPrev()"><option value="N">রাত (Night)</option><option value="D">দুপুর (Day)</option></select></div>');
+  $('#sub').innerHTML='<div class="card"><h2>খালার ছুটি</h2>'
+    +'<p class="mute" style="font-size:13px;margin:0 0 10px">খালা কোন দিনের কোন বেলার (Full / রাত / দুপুর) ছুটি নিবেন তা বেছে নিন।</p>'
+    +'<div class="pills" style="margin-bottom:8px">'
+    +'<button class="'+(KHM?'':'on')+'" style="flex:1" onclick="KHM=0;sHol()">এক দিনের ছুটি</button>'
+    +'<button class="'+(KHM?'on':'')+'" style="flex:1" onclick="KHM=1;sHol()">একাধিক দিন</button>'
+    +'</div>'
+    +khBody
     +'<div class="hint" id="khprev"></div>'
     +'<label>কারণ (ঐচ্ছিক)</label><input id="khn" placeholder="যেমন: ব্যক্তিগত কাজ, অসুস্থতা…">'
     +'<button class="btn" onclick="addKhHol()">খালার ছুটি সেভ করুন</button></div>'
     +'<div class="card"><h2>খালার ছুটির তালিকা</h2>'+(kl.map(function(k){
       var fs=k.fs||'N',ts=k.ts||'D';
       var lbl=(k.f===k.t&&fs===ts)?(dfmt(k.f)+' · '+(fs==='N'?'শুধু রাত':'শুধু দুপুর'))
-        :(k.f===k.t?(dfmt(k.f)+' · পূর্ণ দিন (রাত+দুপুর)'):(dfmt(k.f)+' ('+(fs==='N'?'রাত':'দুপুর')+') → '+dfmt(k.t)+' ('+(ts==='N'?'রাত':'দুপুর')+')'));
+        :(k.f===k.t?(dfmt(k.f)+' · পূর্ণ দিন'):(dfmt(k.f)+' ('+(fs==='N'?'রাত':'দুপুর')+') → '+dfmt(k.t)+' ('+(ts==='N'?'রাত':'দুপুর')+')'));
       return '<div class="row"><span>'+lbl+(k.n?' <small class="mute">· '+esc(k.n)+'</small>':'')+'</span><a href="#" onclick="delKhHol(\''+k.id+'\');return false">✕</a></div>';
     }).join('')||'<span class="mute">কোনো খালার ছুটি নেই</span>')+'</div>'
     +'<div class="card"><h2>মেস ছুটি / সম্পূর্ণ মিল বন্ধ</h2>'
@@ -1838,9 +1860,18 @@ function sHol(){
   khPrev();
 }
 function addKhHol(){
-  var f=$('#khf').value,fs=$('#khfs').value,t=$('#kht').value,ts=$('#khts').value,n=$('#khn').value.trim();
-  if(!f||!t)return toast('তারিখ দিন');
-  if(t<f||(t===f&&fs==='D'&&ts==='N'))return toast('শেষের তারিখ/বেলা শুরুর আগে হতে পারে না');
+  var f,fs,t,ts,n=$('#khn').value.trim();
+  if(!KHM){
+    f=$('#khd').value;t=f;
+    var m=$('#khm').value;
+    if(!f)return toast('তারিখ দিন');
+    fs=(m==='D')?'D':'N';
+    ts=(m==='N')?'N':'D';
+  }else{
+    f=$('#khf').value;fs=$('#khfs').value;t=$('#kht').value;ts=$('#khts').value;
+    if(!f||!t)return toast('তারিখ দিন');
+    if(t<f||(t===f&&fs==='D'&&ts==='N'))return toast('শেষ তারিখ/বেলা শুরুর আগে হতে পারে না');
+  }
   D.KH.push({id:uid(),f:f,fs:fs,t:t,ts:ts,n:n});
   for(var d=f;d<=t;d=addDay(d,1)){var ko=khOffOn(d);if(ko&&ko.m==='F'&&D.Z[d])D.Z[d].by=null}
   if(save()){toast('খালার ছুটি সেভ হয়েছে');sHol()}
