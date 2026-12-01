@@ -670,20 +670,20 @@ function specModeOn(d){
   return null;
 }
 function khOffBanner(ko,d){
-  var out='';
+  var out='',nxDay=d?sfmt(addDay(d,1)):'পরের দিন',curDay=d?sfmt(d):'';
   if(ko){
     var msg=ko.m==='F'
-      ?'খালার ছুটি — পূর্ণ দিন (রাত + সকাল + দুপুর) মিল বন্ধ'
+      ?'খালার ছুটি — পূর্ণ দিন (রাত + সকাল + দুপুর) মিল বন্ধ · বাজারকারির ছুটি'
       :(ko.m==='N'
-        ?'খালার ছুটি — রাতের মিল বন্ধ (সকাল ও দুপুর চলবে · বাজার পরের দিন সকালে শুধু দুপুরের জন্য হবে)'
-        :'খালার ছুটি — দুপুরের মিল বন্ধ (রাত ও সকাল চলবে · শুধু রাতের মিলের জন্য বাজার হবে)');
+        ?'খালার ছুটি — রাতের মিল বন্ধ (শুধু দুপুর চলবে · বাজারকারী '+nxDay+' সকালে '+curDay+' এর দুপুরের মিলের বাজার করবেন)'
+        :'খালার ছুটি — দুপুরের মিল বন্ধ (শুধু রাত ও সকাল চলবে · শুধু রাতের মিলের বাজার হবে)');
     out+='<div style="margin:0 0 10px;padding:9px 12px;border-radius:14px;background:rgba(255,236,196,.95);border:1px solid rgba(255,214,150,.95);color:#9a5f00;font-size:13px;font-weight:600;line-height:1.5">🏖️ '+msg+(ko.n?' · '+esc(ko.n):'')+'</div>';
   }
   var smd=d?specModeOn(d):null;
   if(smd&&(!ko||(ko.m!=='F'&&!((ko.m==='N'&&smd==='D')||(ko.m==='D'&&smd==='N'))))){
     var smsg=smd==='D'
-      ?'স্পেশাল মিল রেট — শুধু দুপুরের মিল চলবে (বাজার পরের দিন সকালে শুধু দুপুরের জন্য হবে)'
-      :'স্পেশাল মিল রেট — শুধু রাতের মিল চলবে (শুধু রাতের মিলের জন্য বাজার হবে)';
+      ?'স্পেশাল মিল রেট — শুধু দুপুরের মিল চলবে (বাজারকারী '+nxDay+' সকালে '+curDay+' এর দুপুরের মিলের বাজার করবেন)'
+      :'স্পেশাল মিল রেট — শুধু রাতের মিল চলবে (শুধু রাতের মিলের বাজার হবে)';
     out+='<div style="margin:0 0 10px;padding:9px 12px;border-radius:14px;background:rgba(219,234,254,.95);border:1px solid rgba(147,197,253,.95);color:#1d4ed8;font-size:13px;font-weight:600;line-height:1.5">⭐ '+smsg+'</div>';
   }
   return out;
@@ -912,7 +912,7 @@ function buyerPng(d){
   var isNx=d>today(),dayLbl=isNx?'আগামীকালের':'আজকের',ko=khOffOn(d),smd=specModeOn(d);
   var offN=(ko&&(ko.m==='N'||ko.m==='F'))||smd==='D',offD=(ko&&(ko.m==='D'||ko.m==='F'))||smd==='N';
   var L2=[dayLbl+' বাজার তালিকা',wd(d)+' · '+dfmt(d)];
-  if(offN&&!offD)L2.push('রাত বন্ধ · পরের দিন সকালে শুধু দুপুরের বাজার');
+  if(offN&&!offD)L2.push('রাত বন্ধ · '+sfmt(addDay(d,1))+' সকালে '+sfmt(d)+' এর দুপুরের বাজার');
   else if(offD&&!offN)L2.push('দুপুর বন্ধ · শুধু রাতের মিলের বাজার');
   var W=620,y0=hHt(L2),H=y0+96+14+126+14+174+54;
   mk(W,H,function(x){
@@ -983,7 +983,7 @@ function vToday(){
   var hl=holOf(d),ko=khOffOn(d);
   if(hl||(ko&&ko.m==='F')){
     var hTitle=hl?('ছুটি চলছে'+(hl.n?' — '+esc(hl.n):'')):('খালার ছুটি'+(ko.n?' — '+esc(ko.n):''));
-    $('#main').innerHTML='<div class="card"><h2>'+dayLbl+' বাজার<small>'+dfmt(d)+' · '+wd(d)+'</small></h2>'+cutNote+'<div style="padding:12px 14px;border-radius:14px;background:rgba(255,236,196,.95);border:1px solid rgba(255,214,150,.95);color:#9a5f00;font-size:14px;font-weight:600;line-height:1.6">🏖️ '+hTitle+'<br>'+(afterCut?'আগামীকাল':'আজ')+' কোনো বাজার হবে না এবং মিল বন্ধ।</div></div>';return;
+    $('#main').innerHTML='<div class="card"><h2>'+dayLbl+' বাজার<small>'+dfmt(d)+' · '+wd(d)+'</small></h2>'+cutNote+'<div style="padding:12px 14px;border-radius:14px;background:rgba(255,236,196,.95);border:1px solid rgba(255,214,150,.95);color:#9a5f00;font-size:14px;font-weight:600;line-height:1.6">🏖️ '+hTitle+'<br>'+(afterCut?'আগামীকাল':'আজ')+' কোনো বাজার হবে না, মিল বন্ধ এবং বাজারকারির ছুটি।</div></div>';return;
   }
   var smd=specModeOn(d),offN=(ko&&ko.m==='N')||smd==='D',offD=(ko&&ko.m==='D')||smd==='N';
   var kn=offN?0:k,ku=offD?0:k;
@@ -1802,10 +1802,10 @@ function khPrev(){
     var d=$('#khd')&&$('#khd').value,m=$('#khm')&&$('#khm').value;
     if(!d)return;
     var txt=m==='F'
-      ?'<b>'+sfmt(d)+':</b> পূর্ণ দিন (রাত + দুপুর) মিল ও বাজার বন্ধ থাকবে।'
+      ?'<b>'+sfmt(d)+':</b> পূর্ণ দিন (রাত + দুপুর) মিল বন্ধ এবং বাজারকারির ছুটি।'
       :(m==='N'
-        ?'<b>'+sfmt(d)+':</b> শুধু রাতের মিল বন্ধ থাকবে (দুপুরের মিল ও পরের দিন সকালে বাজার চলবে)।'
-        :'<b>'+sfmt(d)+':</b> শুধু দুপুরের মিল বন্ধ থাকবে (রাতের মিল ও বাজার চলবে)।');
+        ?'<b>'+sfmt(d)+':</b> শুধু রাতের মিল বন্ধ। '+sfmt(d)+' এর বাজারকারী <b>'+sfmt(addDay(d,1))+' সকালে</b> ('+sfmt(d)+' এর দুপুরের মিলের) বাজার করবেন।'
+        :'<b>'+sfmt(d)+':</b> শুধু দুপুরের মিল বন্ধ। শুধু রাতের মিলের জন্য বাজার হবে।');
     el.innerHTML=txt;
     return;
   }
