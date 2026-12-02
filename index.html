@@ -1512,7 +1512,7 @@ function sPay(){
     +'<label>তারিখ</label>'+dInp('pd',today())+'<label>নোট</label><input id="pn"><button class="btn" onclick="addPay()">সেভ</button></div>'
     +'<div class="card"><h2>সাম্প্রতিক জমা</h2>'+(l.map(function(p){
       var b=D.B.find(function(x){return x.id===p.b});
-      return '<div class="row" style="'+(p.v?'text-decoration:line-through;opacity:.5':'')+'"><span>'+esc(b?nm(b):'অজানা')+' · '+dfmt(p.day)+(p.n?' · '+esc(p.n):'')+'</span><b>'+p.a+' '+(p.v?'':'<a href="#" onclick="voidP(\''+p.id+'\');return false">✕</a>')+'</b></div>';
+      return '<div class="row" style="'+(p.v?'text-decoration:line-through;opacity:.5':'')+'"><span>'+esc(b?nm(b):'অজানা')+' · '+dfmt(p.day)+(p.n?' · '+esc(p.n):'')+' · <b>'+p.a+' ৳</b></span>'+(p.v?'':'<button class="btn r sm" style="margin:0;padding:4px 10px;font-size:12px" onclick="voidP(\''+p.id+'\')">মুছুন</button>')+'</div>';
     }).join('')||'<span class="mute">কিছু নেই</span>')+'</div>';
 }
 function addPay(){
@@ -1521,9 +1521,9 @@ function addPay(){
   if(save()){toast('জমা সেভ হয়েছে');sPay()}
 }
 function voidP(id){
-  if(!confirm('এই জমা বাতিল করবেন?'))return;
-  D.P.find(function(p){return p.id===id}).v=1;
-  if(save())sPay();
+  if(!confirm('এই জমা মুছে ফেলবেন?'))return;
+  D.P=D.P.filter(function(p){return p.id!==id});
+  if(save()){toast('মুছে ফেলা হয়েছে');sPay()}
 }
 
 function sGst(){
@@ -1540,7 +1540,7 @@ function sGst(){
     +'<div class="card"><h2>সাম্প্রতিক গেস্ট মিল</h2>'+(l.map(function(g){
       var b=D.B.find(function(x){return x.id===g.b})||{id:g.b,n:'অজানা',r:''};
       var em=guestModeOn(g,g.day),q=+g.q||1,cost=em==='X'?0:rnd(q*rate(b,g.day,em));
-      return '<div class="row"><span><b>'+esc(nm(b,g.day.slice(0,7)))+'</b> · '+dfmt(g.day)+(q>1?' · '+q+' জন':'')+(g.note?' <small class="mute">· '+esc(g.note)+'</small>':'')+' <em class="chip '+(CL[g.m]||'')+'">'+(M[g.m]||g.m)+'</em></span><b>'+cost+' ৳ <a href="#" onclick="delGst(\''+g.id+'\');return false">✕</a></b></div>';
+      return '<div class="row"><span><b>'+esc(nm(b,g.day.slice(0,7)))+'</b> · '+dfmt(g.day)+(q>1?' · '+q+' জন':'')+(g.note?' <small class="mute">· '+esc(g.note)+'</small>':'')+' <em class="chip '+(CL[g.m]||'')+'">'+(M[g.m]||g.m)+'</em> · <b>'+cost+' ৳</b></span><button class="btn r sm" style="margin:0;padding:4px 10px;font-size:12px" onclick="delGst(\''+g.id+'\')">মুছুন</button></div>';
     }).join('')||'<span class="mute">কোনো গেস্ট মিল নেই</span>')+'</div>';
 }
 function addGst(){
@@ -1564,20 +1564,45 @@ function khStatTiles(mv){
     +'<div class="stile"><b>'+p+' ৳</b><small>খালাকে দেওয়া হয়েছে</small></div>'
     +'<div class="stile"><b style="color:'+(l<0?'var(--bad)':'var(--ok)')+'">'+l+' ৳</b><small>খালার ফান্ডে বাকি</small></div></div>';
 }
+function newKhBill(){
+  var kcd=$('#kcd').value,per=+$('#kca').value;
+  if(!kcd)return toast('তারিখ দিন');
+  if(!per||per<=0)return toast('প্রতি জনের পরিমাণ লিখুন');
+  var L2=act(kcd);
+  if(!L2.length)return toast('কোনো বর্ডার নেই');
+  var al={},tot=rnd(per*L2.length);
+  L2.forEach(function(b){al[b.id]=per});
+  D.G.push({id:uid(),k:'u',lb:'খালা বিল',date:kcd,per:per,tot:tot,st:'added',at:today(),al:al});
+  if(save()){toast(L2.length+' জন বর্ডারের হিসাবে '+per+' ৳ করে কাটা হয়েছে');sKha()}
+}
 function sKha(){
   var mv=($('#km')||{}).value||curM();if(mv<START_MONTH)mv=START_MONTH;
   var allL=khColl(null)-khPaid(null);
   var l=D.K.slice().sort(function(a,b){return a.day<b.day?1:(a.day>b.day?-1:0)}).slice(0,20);
+  var khBills=D.G.filter(function(c){return c.k==='u'}).reverse();
   $('#sub').innerHTML='<div class="card"><h2>খালা ফান্ড<small>'+mfmt(mv+'-01')+'</small></h2>'
     +'<input type="month" id="km" value="'+mv+'" min="'+START_MONTH+'" onchange="sKha()">'
     +khStatTiles(mv)
     +'<div class="row" style="margin-top:8px"><span>সব মাস মিলিয়ে খালার ফান্ডে বাকি</span><b style="color:'+(allL<0?'var(--bad)':'var(--ok)')+'">'+allL+' ৳</b></div>'
     +'<div class="hint"><b>আদায়</b> = "খালা বিল" যা সবার হিসাবে অ্যাড করা হয়েছে। <b>খালাকে দেওয়া</b> = নিচে যা এন্ট্রি করবেন। <b>বাকি</b> = আদায় − দেওয়া।</div></div>'
+    +'<div class="card"><h2>খালার বিল কাটুন (বর্ডারদের থেকে)</h2>'
+    +'<p class="mute" style="font-size:13px;margin:0 0 8px">মেসে অবস্থানরত সকল বর্ডারের (নন-বাজারকারীসহ; বিদায়ী বর্ডার বাদে) হিসাব থেকে প্রতি জনের নির্দিষ্ট পরিমাণ কাটা হবে।</p>'
+    +'<label>তারিখ / মাস</label>'+dInp('kcd',today())
+    +'<label>প্রতি জনের পরিমাণ (৳)</label><input id="kca" type="number" min="0" placeholder="যেমন: 290">'
+    +'<button class="btn" onclick="newKhBill()">খালার বিল সেভ করুন</button></div>'
+    +khBills.map(function(c){
+      var cntU=Object.keys(c.al||{}).length;
+      var info=c.per!=null?('প্রতি জন '+c.per+' ৳'+(cntU?' × '+cntU+' জন':'')+' · মোট '+c.tot+' ৳'):(c.individual?'প্রতি জনের আলাদা · মোট '+c.tot:'সমান ভাগে · মোট '+c.tot);
+      return '<div class="card"><div class="row"><b>খালা বিল</b><span>'+dfmt(c.date)+'</span></div>'
+        +'<div class="row"><span>'+info+'</span><em class="chip '+(c.st==='added'?'ok':'')+'">'+(c.st==='added'?('অ্যাড করা হয়েছে'+(c.at?' '+dfmt(c.at):'')):'অ্যাড করা হয়নি')+'</em></div>'
+        +'<button class="btn r sm" onclick="delC(\''+c.id+'\')">মুছুন</button>'
+        +'</div>';
+    }).join('')
     +'<div class="card"><h2>খালাকে টাকা দিলাম</h2><label>পরিমাণ (৳)</label><input id="ka" type="number" min="0">'
     +'<label>তারিখ</label>'+dInp('kd',today())+'<label>নোট (ঐচ্ছিক)</label><input id="kn" placeholder="যেমন: মাসের বেতন, অগ্রিম…">'
     +'<button class="btn" onclick="addKPay()">সেভ</button></div>'
     +'<div class="card"><h2>খালাকে দেওয়া টাকার তালিকা</h2>'+(l.map(function(p){
-      return '<div class="row" style="'+(p.v?'text-decoration:line-through;opacity:.5':'')+'"><span>'+dfmt(p.day)+(p.n?' · '+esc(p.n):'')+'</span><b>'+p.a+' ৳ '+(p.v?'':'<a href="#" onclick="voidK(\''+p.id+'\');return false">✕</a>')+'</b></div>';
+      return '<div class="row" style="'+(p.v?'text-decoration:line-through;opacity:.5':'')+'"><span>'+dfmt(p.day)+(p.n?' · '+esc(p.n):'')+' · <b>'+p.a+' ৳</b></span>'+(p.v?'':'<button class="btn r sm" style="margin:0;padding:4px 10px;font-size:12px" onclick="voidK(\''+p.id+'\')">মুছুন</button>')+'</div>';
     }).join('')||'<span class="mute">কিছু নেই</span>')+'</div>';
 }
 function addKPay(){
@@ -1588,10 +1613,9 @@ function addKPay(){
   if(save()){toast('খালার পেমেন্ট সেভ হয়েছে');sKha()}
 }
 function voidK(id){
-  if(!confirm('এই পেমেন্ট বাতিল করবেন?'))return;
-  var p=D.K.find(function(x){return x.id===id});if(!p)return;
-  p.v=1;
-  if(save())sKha();
+  if(!confirm('এই পেমেন্ট মুছে ফেলবেন?'))return;
+  D.K=D.K.filter(function(x){return x.id!==id});
+  if(save()){toast('মুছে ফেলা হয়েছে');sKha()}
 }
 
 function chgExType(){
@@ -1610,19 +1634,18 @@ function chgMode(){
   var k=$('#ck').value;
   var m=k==='e'?'equal':$('#cm').value;
   $('#equalSection').style.display=m==='equal'?'block':'none';
-  $('#indSection').style.display=m==='individual'?'block':'none';
+  $('#perSection').style.display=m==='per'?'block':'none';
 }
 
 function sChg(){
-  var drafts=[].concat(D.G).reverse();
-  var indRows=curB().map(function(b){return '<div class="ind-bill-row"><span>'+esc(nm(b))+' <small>'+b.r+'</small></span><input type="number" class="ind-amt" data-bid="'+esc(b.id)+'" placeholder="0" min="0"></div>'}).join('');
+  var drafts=D.G.filter(function(c){return c.k!=='u'}).reverse();
   var html='<div class="card"><h2>নতুন বিল / এক্সট্রা</h2>'
-    +'<label>ধরন</label><select id="ck" onchange="chgType()"><option value="i">ইন্টারনেট বিল</option><option value="u">খালা বিল</option><option value="e">এক্সট্রা খরচ</option></select>'
-    +'<div id="cmode"><label>বিতরণ পদ্ধতি</label><select id="cm" onchange="chgMode()"><option value="equal">সমান ভাগে (মোট থেকে)</option><option value="individual">প্রতি জনের আলাদা</option></select></div>'
+    +'<label>ধরন</label><select id="ck" onchange="chgType()"><option value="i">ইন্টারনেট বিল</option><option value="e">এক্সট্রা খরচ</option></select>'
+    +'<div id="cmode"><label>বিতরণ পদ্ধতি</label><select id="cm" onchange="chgMode()"><option value="equal">সমান ভাগে (মোট থেকে)</option><option value="per">প্রতি জনের নির্দিষ্ট পরিমাণ</option></select></div>'
     +'<div id="cextra" style="display:none"><label>খরচের ধরন</label><select id="cextype" onchange="chgExType()"><option value="bazar">বাজারের এক্সট্রা খরচ</option><option value="other">অন্যান্য এক্সট্রা খরচ</option></select><label>নোট (ঐচ্ছিক)</label><input id="cn" placeholder="যেমন: তেল, মসলা, ডিম বা বাজারের অতিরিক্ত নোট…"></div>'
     +'<label>তারিখ / মাস</label>'+dInp('cd',today())+''
     +'<div id="equalSection"><label>মোট পরিমাণ (৳)</label><input id="ca" type="number" placeholder="সবাই মিলে মোট"></div>'
-    +'<div id="indSection" style="display:none"><label>প্রতি জনের পরিমাণ (ফাঁকা বা ০ = বাদ)</label><div class="ind-bill-list">'+indRows+'</div></div>'
+    +'<div id="perSection" style="display:none"><label>প্রতি জনের পরিমাণ (৳)</label><input id="cper" type="number" min="0" placeholder="মেসে থাকা সবার থেকে এই পরিমাণ কাটা হবে"></div>'
     +'<button class="btn" onclick="newC()">সেভ করুন</button></div>'
     +drafts.map(function(c){
       var info;
@@ -1632,8 +1655,7 @@ function sChg(){
       var subTag=c.k==='e'?'<em class="chip '+(c.sub==='bazar'?'warn':'')+'">'+(c.sub==='bazar'?'বাজার':'অন্যান্য')+'</em>':'';
       return '<div class="card"><div class="row"><b>'+esc(glb(c))+subTag+'</b><span>'+dfmt(c.date)+'</span></div>'
         +'<div class="row"><span>'+info+'</span><em class="chip '+(c.st==='added'?'ok':'')+'">'+(c.st==='added'?('অ্যাড করা হয়েছে'+(c.at?' '+dfmt(c.at):'')):'অ্যাড করা হয়নি')+'</em></div>'
-        +(c.st==='added'?'<button class="btn r sm" onclick="revC(\''+c.id+'\')">ফেরত নিন (Revert)</button>'
-          :'<button class="btn sm" onclick="doAdd(\''+c.id+'\')">অ্যাড করুন</button><button class="btn g sm" onclick="delC(\''+c.id+'\')">মুছুন</button>')
+        +'<button class="btn r sm" onclick="delC(\''+c.id+'\')">মুছুন</button>'
         +'</div>';
     }).join('');
   $('#sub').innerHTML=html;
@@ -1650,22 +1672,26 @@ function newC(){
   if(mode==='equal'){
     var a=+$('#ca').value;
     if(!a||a<=0)return toast('মোট পরিমাণ লিখুন');
-    var obj={id:uid(),k:k,lb:lb,date:cd,tot:a,st:'draft',al:{}};
+    var L2=act(cd).filter(function(b){return k==='e'?!b.nbz:true});
+    if(!L2.length)return toast('কোনো বর্ডার নেই');
+    var al={};
+    if(k==='e'){var eq=rnd(a/L2.length);L2.forEach(function(b){al[b.id]=eq})}
+    else{var p=Math.floor(a/L2.length),r=a%L2.length;L2.forEach(function(b,i){al[b.id]=p+(i<r?1:0)})}
+    var obj={id:uid(),k:k,lb:lb,date:cd,tot:a,st:'added',at:today(),al:al};
     if(exType){obj.sub=exType;if(note)obj.note=note}
     D.G.push(obj);
-    if(save()){toast('ড্রাফট তৈরি হয়েছে — "অ্যাড করুন" চাপুন');sChg()}
+    if(save()){toast('সবার হিসাবে যোগ হয়েছে');sChg()}
   }else{
-    var inputs=document.querySelectorAll('.ind-amt');
-    var al={},tot=0,cnt2=0;
-    inputs.forEach(function(inp){
-      var v=+inp.value;
-      if(v>0){al[inp.dataset.bid]=v;tot+=v;cnt2++}
-    });
-    if(!cnt2)return toast('কমপক্ষে একজনের পরিমাণ দিন');
-    var obj2={id:uid(),k:k,lb:lb,date:cd,al:al,tot:tot,individual:1,st:'added',at:today()};
+    var per=+$('#cper').value;
+    if(!per||per<=0)return toast('প্রতি জনের পরিমাণ লিখুন');
+    var L2=act(cd);
+    if(!L2.length)return toast('কোনো বর্ডার নেই');
+    var al={},tot=rnd(per*L2.length);
+    L2.forEach(function(b){al[b.id]=per});
+    var obj2={id:uid(),k:k,lb:lb,date:cd,per:per,tot:tot,st:'added',at:today(),al:al};
     if(exType){obj2.sub=exType;if(note)obj2.note=note}
     D.G.push(obj2);
-    if(save()){toast(cnt2+' জনের বিল যোগ হয়েছে');sChg()}
+    if(save()){toast(L2.length+' জনের হিসাবে '+per+' ৳ করে যোগ হয়েছে');sChg()}
   }
 }
 
@@ -1683,18 +1709,18 @@ function doAdd(id){
     else{var p=Math.floor(c.tot/L2.length),r=c.tot%L2.length;L2.forEach(function(b,i){c.al[b.id]=p+(i<r?1:0)})}
   }
   c.st='added';c.at=today();
-  if(save()){toast('সবার হিসাবে যোগ হয়েছে');sChg()}
+  if(save()){toast('সবার হিসাবে যোগ হয়েছে');if(SUB==='kha')sKha();else sChg()}
 }
 function revC(id){
   if(!confirm('ফেরত নিলে সবার হিসাব থেকে সরে যাবে। নিশ্চিত?'))return;
   var c=D.G.find(function(x){return x.id===id});
   c.al={};c.st='draft';delete c.at;
-  if(save())sChg();
+  if(save()){if(SUB==='kha')sKha();else sChg()}
 }
 function delC(id){
   if(!confirm('মুছে ফেলবেন?'))return;
   D.G=D.G.filter(function(c){return c.id!==id});
-  if(save())sChg();
+  if(save()){if(SUB==='kha')sKha();else sChg()}
 }
 
 /* ===== বর্ডার সেকশন ===== */
@@ -1732,7 +1758,7 @@ function sBor(){
       +(b.ph?'<small class="chip">📱 '+esc(b.ph)+'</small>':'')
       +(b.j?'<small class="chip">যোগ: '+dfmt(b.j)+'</small>':'')
       +'<small class="chip warn">বিদায়: '+dfmt(b.l)+'</small>'
-      +'</div></div>';
+      +'</div><div class="acts"><button class="btn g sm" style="margin:0" onclick="bringBackBorder(\''+b.id+'\')">ফিরিয়ে আনুন</button></div></div>';
   }).join('');
   var html='<div class="card"><h2>নতুন বর্ডার যোগ করুন</h2>'
     +'<label>নাম</label><input id="bn" placeholder="পূর্ণ নাম">'
@@ -1804,11 +1830,38 @@ function restoreOff(id,i){
   if(!b.off.length)delete b.off;
   if(save()){toast('ফিরিয়ে আনা হয়েছে');sBor()}
 }
+function bringBackBorder(id){
+  var b=D.B.find(function(x){return x.id===id});if(!b)return;
+  delete b.l;
+  if(save()){toast(nm(b)+' আবার মূল তালিকায় ফিরে এসেছেন');sBor()}
+}
 function permRemoveBorder(id){
   var b=D.B.find(function(x){return x.id===id});if(!b)return;
-  if(!confirm(nm(b)+' কে স্থায়ীভাবে সরাবেন?'))return;
-  b.l=addDay(today(),-1);
-  if(save()){toast('সরানো হয়েছে — বিদায়ী বর্ডার অংশে দেখাবে');sBor()}
+  $('#md').innerHTML='<div class="modal" onclick="if(event.target===this)closeMd()"><div>'
+    +'<h2>স্থায়ী ভাবে সরান</h2>'
+    +'<p class="mute" style="font-size:13px;margin:0 0 8px"><b>'+esc(nm(b))+'</b> (রুম '+b.r+') — মেস ছাড়ার তারিখ বেছে নিন।</p>'
+    +'<div class="hint">এই তারিখের পরের কোনো <b>খালা</b> বা <b>ওয়াইফাই</b> বিল (এক্সট্রা খরচ বাদে) তার হিসাবে কাটা হবে না এবং এই তারিখের পর তার মিল বন্ধ থাকবে।</div>'
+    +'<label>মেস ছাড়ার তারিখ (শেষ দিন)</label>'+dInp('remd',b.l||addDay(today(),-1))
+    +'<button class="btn r" onclick="doPermRemove(\''+id+'\')">নিশ্চিত করুন</button>'
+    +'<button class="btn g" onclick="closeMd()">বাতিল</button>'
+    +'</div></div>';
+}
+function doPermRemove(id){
+  var b=D.B.find(function(x){return x.id===id});if(!b)return;
+  var d=$('#remd').value;
+  if(!d)return toast('তারিখ দিন');
+  b.l=d;
+  D.G.forEach(function(c){
+    if((c.k==='u'||c.k==='i')&&c.st==='added'&&c.date>d&&c.al&&c.al[b.id]!=null){
+      delete c.al[b.id];
+      var s=0;Object.keys(c.al).forEach(function(k){s+=+c.al[k]||0});
+      c.tot=rnd(s);
+    }
+  });
+  Object.keys(D.Z).forEach(function(day){
+    if(day>d&&D.Z[day]&&String(D.Z[day].by)===String(b.id))D.Z[day].by=null;
+  });
+  if(save()){closeMd();toast(nm(b)+' কে '+dfmt(d)+' থেকে সরানো হয়েছে');sBor()}
 }
 
 function rosHtml(){
@@ -1871,41 +1924,101 @@ function itemNote(g){
   var how=!n?'':(mx===mn?n+' জন × '+mn+' ৳':(mx-mn<=1?n+' জন × প্রায় '+Math.round(tot/n)+' ৳':n+' জনের আলাদা আলাদা পরিমাণ'));
   return '<b>'+esc(glb(g))+'</b> — '+tot+' ৳ কাটা হয়েছে'+(how?' ('+how+')':'');
 }
-function vSum(){
-  var cm=curM(),oldMs=[];
-  for(var oi=1;oi<=6;oi++)oldMs.push(shiftMonth(cm,-oi));
-  if(!SUMM||oldMs.indexOf(SUMM)<0)SUMM=oldMs[0];
-  var mv=SUMP?SUMM:cm,ms=mv+'-01',e=mend(ms),td=today();
-  var tb=0,tbl=0,tx=0,tt=0,tk=0,tw=0,rows='';
+function sumData(mv){
+  var ms=mv+'-01',e=mend(ms),td=today(),tb=0,tbl=0,tx=0,tt=0,tk=0,tw=0,daily=[];
   var sumAl=function(g){var t=0;Object.keys(g.al||{}).forEach(function(k){t+=+g.al[k]||0});return rnd(t)};
   for(var d=ms;d<=e;d=addDay(d,1)){
-    var live=d<=td&&d>=START_DATE;
-    var cc=live?cnt(d):null;
-    var bs=D.G.filter(function(g){return g.k!=='e'&&g.st==='added'&&g.date===d});
+    var live=d<=td&&d>=START_DATE,cc=live?cnt(d):null;
+    var bs=D.G.filter(function(g){return g.k==='i'&&g.st==='added'&&g.date===d});
+    var ks=D.K.filter(function(p){return !p.v&&p.day===d});
     var xs=D.G.filter(function(g){return g.k==='e'&&g.st==='added'&&g.date===d});
-    var bt=0,xt=0;bs.forEach(function(g){bt+=sumAl(g)});xs.forEach(function(g){xt+=sumAl(g)});
+    var wt=0,kt=0,xt=0;
+    bs.forEach(function(g){wt+=sumAl(g)});
+    ks.forEach(function(p){kt+=+p.a||0});
+    xs.forEach(function(g){xt+=sumAl(g)});
+    var bt=rnd(wt+kt);
     var z=D.Z[d]||{},bb=D.B.find(function(x){return x.id===z.by});
     var fc=0,nc=0,dc=0;
-    if(live){D.B.forEach(function(b){var md=modeOn(b,d);if(md==='F')fc++;else if(md==='N')nc++;else if(md==='D')dc++});guestMealsOn(d).forEach(function(gm){if(gm.m==='F')fc+=gm.q;else if(gm.m==='N')nc+=gm.q;else if(gm.m==='D')dc+=gm.q});tb+=cc.sug}
-    tbl=rnd(tbl+bt);tx=rnd(tx+xt);bs.forEach(function(g){if(g.k==='u')tk=rnd(tk+sumAl(g));else if(g.k==='i')tw=rnd(tw+sumAl(g))});
+    if(live){D.B.forEach(function(b){var md=modeOn(b,d);if(md==='F')fc++;else if(md==='N')nc++;else if(md==='D')dc++});guestMealsOn(d).forEach(function(gm){if(gm.m==='F')fc+=gm.q;else if(gm.m==='N')nc+=gm.q;else if(gm.m==='D')dc+=gm.q});tb=rnd(tb+cc.sug)}
+    tk=rnd(tk+kt);tw=rnd(tw+wt);tbl=rnd(tbl+bt);tx=rnd(tx+xt);
     var dt=rnd((live?cc.sug:0)+xt+bt);tt=rnd(tt+dt);
-    var cls='srow'+(d===td?' td':'')+(d>td?' fu':'');
-    var notes=(bs.length||xs.length)?'<div class="snote">'
-      +xs.map(function(g){return '<div><i class="tg x">এক্সট্রা</i>'+itemNote(g)+'</div>'}).join('')
-      +bs.map(function(g){return '<div><i class="tg">বিল</i>'+itemNote(g)+'</div>'}).join('')+'</div>':'';
-    rows+='<div class="'+cls+'"><div class="sgrid">'
-      +'<div class="d"><b>'+(+d.slice(8))+'</b><small>'+wd(d).replace('বার','')+'</small></div>'
-      +'<div class="c"><b>'+(live?fc+'F,'+nc+'N,'+dc+'D':'—')+'</b></div>'
-      +'<div class="c"><b>'+(live?cc.sug+' ৳':'—')+'</b>'+(live&&bb?'<small>'+esc(nm(bb,mv))+'</small>':'')+'</div>'
-      +'<div class="c ex"><b>'+(xt?xt+' ৳':'—')+'</b></div>'
-      +'<div class="c bl"><b>'+(bt?bt+' ৳':'—')+'</b></div>'
-      +'<div class="c tt"><b>'+(dt?dt+' ৳':'—')+'</b></div>'
-      +'</div>'+notes+'</div>';
+    daily.push({d:d,live:live,cc:cc,bs:bs,ks:ks,xs:xs,bt:bt,xt:rnd(xt),dt:dt,bb:bb,fc:fc,nc:nc,dc:dc});
   }
   var fPay=0,fCar=0;
   D.P.forEach(function(p){if(!p.v&&p.day.slice(0,7)===mv)fPay+=+p.a||0});
   D.B.forEach(function(b){fCar+=carryOf(b,mv)});
   var fund=rnd(fPay+fCar),rem=rnd(fund-tt);
+  return {mv:mv,ms:ms,e:e,td:td,tb:tb,tbl:tbl,tx:tx,tt:tt,tk:tk,tw:tw,fCar:fCar,fund:fund,rem:rem,daily:daily};
+}
+function sumPng(mv){
+  var s=sumData(mv),L2=['মাসিক সারাংশ',mfmt(s.ms)],W=620,y0=hHt(L2),pad=20,CW=W-pad*2,gap=12,hw=(CW-gap)/2;
+  var h1=114,h2=92,h3=86,h4=90,H=y0+h1+gap+h2+gap+h3+gap+h4+52;
+  mk(W,H,function(x){
+    bg(x,W,H);hdr(x,W,'জাইফা ছাত্রাবাস ৫ম তলাঃ মিল সিস্টেম',L2,mv);
+    var y=y0;
+    var hero=function(x0,c1,c2,t,v,sub){
+      tileShadow(x,x0,y,hw,h1,20,c2);
+      x.save();rr(x,x0,y,hw,h1,20);x.clip();
+      var g=x.createLinearGradient(x0,y,x0+hw,y+h1);g.addColorStop(0,c1);g.addColorStop(1,c2);
+      x.fillStyle=g;x.fillRect(x0,y,hw,h1);x.restore();glassTile(x,x0,y,hw,h1,20);
+      x.textAlign='left';x.fillStyle='rgba(255,255,255,.92)';x.font=F(600,13.5);x.fillText(t,x0+16,y+30);
+      x.fillStyle='#fff';x.font=F(800,30);x.fillText(v,x0+16,y+72);
+      x.fillStyle='rgba(255,255,255,.84)';x.font=F(500,12.5);x.fillText(sub,x0+16,y+96);
+    };
+    hero(pad,'#4aa8ff','#2a62d9','মিল ফান্ড এ মোট উত্তোলিত টাকা',s.fund+' ৳',s.fCar?'জমা + আগের মাসের জমা':'বর্ডারদের জমা');
+    hero(pad+hw+gap,s.rem<0?'#ff7a59':'#12b886',s.rem<0?'#e5484d':'#0f9d6e','মিল ফান্ড এ অবশিষ্ট মোট টাকা',s.rem+' ৳','ফান্ড − মোট খরচ');
+    y+=h1+gap;
+    var tile=function(x0,w,h,v,sub,fs){
+      card(x,x0,y,w,h,18);
+      x.textAlign='center';x.fillStyle='#141a26';x.font=F(800,fs||26);x.fillText(v,x0+w/2,y+h/2+2);
+      x.fillStyle='#6a7487';x.font=F(600,13);x.fillText(sub,x0+w/2,y+h/2+26);
+    };
+    tile(pad,hw,h2,s.tb+' ৳','মোট মিলের বাজেট',25);
+    tile(pad+hw+gap,hw,h2,s.tx+' ৳','মোট এক্সট্রা খরচ হয়েছে',25);
+    y+=h2+gap;
+    tile(pad,CW,h3,s.tk+' (খালা) + '+s.tw+' (ওয়াইফাই) = '+s.tbl+' ৳','মোট বিল (খালা, ওয়াইফাই)',20);
+    y+=h3+gap;
+    tile(pad,CW,h4,s.tt+' ৳','মোট খরচ (বাজেট + এক্সট্রা + বিল)',26);
+    ftr(x,W,H-18);
+  },'monthly-summary-'+mv+'.png');
+}
+function sumDailyPng(mv){
+  var s=sumData(mv);
+  var rows=s.daily.map(function(r){
+    return [
+      (+r.d.slice(8))+' '+wd(r.d).replace('বার',''),
+      r.live?(r.fc+'F, '+r.nc+'N, '+r.dc+'D'):'—',
+      r.live?(r.cc.sug+' ৳'):'—',
+      r.xt?(r.xt+' ৳'):'—',
+      r.bt?(r.bt+' ৳'):'—',
+      r.dt?(r.dt+' ৳'):'—'
+    ];
+  });
+  tblPng('জাইফা ছাত্রাবাস ৫ম তলাঃ মিল সিস্টেম',['দৈনিক খরচের হিসাব',mfmt(s.ms)],mv,
+    ['তারিখ','মিল চলেছে','মিলের বাজেট','এক্সট্রা খরচ','বিল (খালা, ওয়াইফাই)','মোট খরচ'],
+    rows,[110,150,130,120,185,125],['l','l','r','r','r','r'],'daily-expense-'+mv+'.png',
+    ['মোট','',s.tb+' ৳',s.tx+' ৳',s.tbl+' ৳',s.tt+' ৳']);
+}
+function vSum(){
+  var cm=curM(),oldMs=[];
+  for(var oi=1;oi<=6;oi++)oldMs.push(shiftMonth(cm,-oi));
+  if(!SUMM||oldMs.indexOf(SUMM)<0)SUMM=oldMs[0];
+  var mv=SUMP?SUMM:cm,S=sumData(mv),ms=S.ms,td=S.td;
+  var rows=S.daily.map(function(r){
+    var cls='srow'+(r.d===td?' td':'')+(r.d>td?' fu':'');
+    var notes=(r.bs.length||r.ks.length||r.xs.length)?'<div class="snote">'
+      +r.xs.map(function(g){return '<div><i class="tg x">এক্সট্রা</i>'+itemNote(g)+'</div>'}).join('')
+      +r.bs.map(function(g){return '<div><i class="tg">বিল</i>'+itemNote(g)+'</div>'}).join('')
+      +r.ks.map(function(p){return '<div><i class="tg">খালা</i><b>খালাকে প্রদান</b> — '+rnd(p.a)+' ৳'+(p.n?' ('+esc(p.n)+')':'')+'</div>'}).join('')+'</div>':'';
+    return '<div class="'+cls+'"><div class="sgrid">'
+      +'<div class="d"><b>'+(+r.d.slice(8))+'</b><small>'+wd(r.d).replace('বার','')+'</small></div>'
+      +'<div class="c"><b>'+(r.live?r.fc+'F,'+r.nc+'N,'+r.dc+'D':'—')+'</b></div>'
+      +'<div class="c"><b>'+(r.live?r.cc.sug+' ৳':'—')+'</b>'+(r.live&&r.bb?'<small>'+esc(nm(r.bb,mv))+'</small>':'')+'</div>'
+      +'<div class="c ex"><b>'+(r.xt?r.xt+' ৳':'—')+'</b></div>'
+      +'<div class="c bl"><b>'+(r.bt?r.bt+' ৳':'—')+'</b></div>'
+      +'<div class="c tt"><b>'+(r.dt?r.dt+' ৳':'—')+'</b></div>'
+      +'</div>'+notes+'</div>';
+  }).join('');
   var olderSel=SUMP
     ?'<select id="summo" onchange="SUMM=this.value;vSum()" style="margin-bottom:6px">'+oldMs.map(function(m,idx){return '<option value="'+m+'"'+(m===SUMM?' selected':'')+'>'+mfmt(m+'-01')+(idx===0?' (গত মাস)':'')+'</option>'}).join('')+'</select>'
     :'';
@@ -1916,15 +2029,16 @@ function vSum(){
     +'<div class="card"><h2>মাসিক সারাংশ<small>'+mfmt(ms)+'</small></h2>'
     +olderSel
     +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">'
-    +'<div style="padding:9px 10px;border-radius:15px;color:#fff;background:linear-gradient(160deg,#4aa8ff,#2a62d9);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px rgba(42,98,217,.24)"><div style="font-size:11px;font-weight:600;line-height:1.25;opacity:.92">মিল ফান্ড এ মোট উত্তোলিত টাকা</div><div style="font-size:21px;font-weight:800;letter-spacing:-.6px;margin-top:3px;line-height:1.15">'+fund+' ৳</div><div style="font-size:9.5px;opacity:.84;margin-top:2px;line-height:1.2">'+(fCar?'জমা + আগের মাসের জমা':'বর্ডারদের জমা')+'</div></div>'
-    +'<div style="padding:9px 10px;border-radius:15px;color:#fff;background:'+(rem<0?'linear-gradient(160deg,#ff7a59,#e5484d)':'linear-gradient(160deg,#12b886,#0f9d6e)')+';box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px rgba(15,157,110,.24)"><div style="font-size:11px;font-weight:600;line-height:1.25;opacity:.92">মিল ফান্ড এ অবশিষ্ট মোট টাকা</div><div style="font-size:21px;font-weight:800;letter-spacing:-.6px;margin-top:3px;line-height:1.15">'+rem+' ৳</div><div style="font-size:9.5px;opacity:.84;margin-top:2px;line-height:1.2">ফান্ড − মোট খরচ</div></div></div>'
-    +'<div class="stiles" style="grid-template-columns:repeat(2,1fr)"><div class="stile"><b>'+tb+' ৳</b><small>মোট মিলের বাজেট</small></div>'
-    +'<div class="stile"><b>'+tx+' ৳</b><small>মোট এক্সট্রা খরচ হয়েছে</small></div>'
-    +'<div class="stile" style="grid-column:1/-1"><b style="font-size:16px">'+tk+' (খালা) + '+tw+' (ওয়াইফাই) = '+tbl+' ৳</b><small>মোট বিল (খালা, ওয়াইফাই)</small></div>'
-    +'<div class="stile" style="grid-column:1/-1"><b>'+tt+' ৳</b><small>মোট খরচ (বাজেট + এক্সট্রা + বিল)</small></div></div>'
-    +'<div class="hint"><b>মিল চলেছে</b> = ওই দিন কোন বেলায় কতটি মিল চলেছে।<br><b>মিলের বাজেট</b> = ওই দিনের সবার মোট মিল খরচ (খালার মিল এর ভেতরেই)।<br><b>এক্সট্রা খরচ</b> ও <b>বিল</b> = ওই তারিখে বর্ডারদের হিসাব থেকে কত টাকা কাটা হয়েছে।<br><b>মোট খরচ</b> = মিলের বাজেট + এক্সট্রা খরচ + বিল।</div></div>'
+    +'<div style="padding:9px 10px;border-radius:15px;color:#fff;background:linear-gradient(160deg,#4aa8ff,#2a62d9);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px rgba(42,98,217,.24)"><div style="font-size:11px;font-weight:600;line-height:1.25;opacity:.92">মিল ফান্ড এ মোট উত্তোলিত টাকা</div><div style="font-size:21px;font-weight:800;letter-spacing:-.6px;margin-top:3px;line-height:1.15">'+S.fund+' ৳</div><div style="font-size:9.5px;opacity:.84;margin-top:2px;line-height:1.2">'+(S.fCar?'জমা + আগের মাসের জমা':'বর্ডারদের জমা')+'</div></div>'
+    +'<div style="padding:9px 10px;border-radius:15px;color:#fff;background:'+(S.rem<0?'linear-gradient(160deg,#ff7a59,#e5484d)':'linear-gradient(160deg,#12b886,#0f9d6e)')+';box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px rgba(15,157,110,.24)"><div style="font-size:11px;font-weight:600;line-height:1.25;opacity:.92">মিল ফান্ড এ অবশিষ্ট মোট টাকা</div><div style="font-size:21px;font-weight:800;letter-spacing:-.6px;margin-top:3px;line-height:1.15">'+S.rem+' ৳</div><div style="font-size:9.5px;opacity:.84;margin-top:2px;line-height:1.2">ফান্ড − মোট খরচ</div></div></div>'
+    +'<div class="stiles" style="grid-template-columns:repeat(2,1fr)"><div class="stile"><b>'+S.tb+' ৳</b><small>মোট মিলের বাজেট</small></div>'
+    +'<div class="stile"><b>'+S.tx+' ৳</b><small>মোট এক্সট্রা খরচ হয়েছে</small></div>'
+    +'<div class="stile" style="grid-column:1/-1"><b style="font-size:16px">'+S.tk+' (খালা) + '+S.tw+' (ওয়াইফাই) = '+S.tbl+' ৳</b><small>মোট বিল (খালা, ওয়াইফাই)</small></div>'
+    +'<div class="stile" style="grid-column:1/-1"><b>'+S.tt+' ৳</b><small>মোট খরচ (বাজেট + এক্সট্রা + বিল)</small></div></div>'
+    +'<button class="btn g" onclick="sumPng(\''+mv+'\')">মাসিক সারাংশের ছবি ডাউনলোড</button>'
+    +'<div class="hint"><b>মিল চলেছে</b> = ওই দিন কোন বেলায় কতটি মিল চলেছে।<br><b>মিলের বাজেট</b> = ওই দিনের সবার মোট মিল খরচ (খালার মিল এর ভেতরেই)।<br><b>এক্সট্রা খরচ</b> ও <b>বিল</b> = ওই তারিখের এক্সট্রা খরচ, ওয়াইফাই বিল এবং খালাকে প্রদানকৃত টাকা।<br><b>মোট খরচ</b> = মিলের বাজেট + এক্সট্রা খরচ + বিল।</div></div>'
     +'<div class="card"><h2>খালা ফান্ড<small>'+mfmt(ms)+'</small></h2>'+khStatTiles(mv)+'</div>'
-    +'<div class="card" style="padding:10px 8px"><div class="sgrid h"><span>তারিখ</span><span>মিল চলেছে</span><span>মিলের বাজেট</span><span>এক্সট্রা খরচ হয়েছে</span><span>বিল (খালা, ওয়াইফাই)</span><span>মোট খরচ</span></div>'+rows+'</div>';
+    +'<div class="card" style="padding:10px 8px"><button class="btn g" style="margin:0 0 10px" onclick="sumDailyPng(\''+mv+'\')">দৈনিক খরচের ছবি ডাউনলোড</button><div class="sgrid h"><span>তারিখ</span><span>মিল চলেছে</span><span>মিলের বাজেট</span><span>এক্সট্রা খরচ হয়েছে</span><span>বিল (খালা, ওয়াইফাই)</span><span>মোট খরচ</span></div>'+rows+'</div>';
 }
 
 function rosRefresh(){if(T==='ros')vRos()}
@@ -2092,7 +2206,7 @@ function sHol(){
       var fs=k.fs||'N',ts=k.ts||'D';
       var lbl=(k.f===k.t&&fs===ts)?(dfmt(k.f)+' · '+(fs==='N'?'শুধু রাত':'শুধু দুপুর'))
         :(k.f===k.t?(dfmt(k.f)+' · পূর্ণ দিন'):(dfmt(k.f)+' ('+(fs==='N'?'রাত':'দুপুর')+') → '+dfmt(k.t)+' ('+(ts==='N'?'রাত':'দুপুর')+')'));
-      return '<div class="row"><span>'+lbl+(k.n?' <small class="mute">· '+esc(k.n)+'</small>':'')+'</span><a href="#" onclick="delKhHol(\''+k.id+'\');return false">✕</a></div>';
+      return '<div class="row"><span>'+lbl+(k.n?' <small class="mute">· '+esc(k.n)+'</small>':'')+'</span><button class="btn r sm" style="margin:0;padding:4px 10px;font-size:12px" onclick="delKhHol(\''+k.id+'\')">মুছুন</button></div>';
     }).join('')||'<span class="mute">কোনো খালার ছুটি নেই</span>')+'</div>'
     +'<div class="card"><h2>মেস ছুটি / সম্পূর্ণ মিল বন্ধ</h2>'
     +'<div class="hint">মেস ছুটির সময় <b>মিল চলবে না, বাজার হবে না</b> এবং বাজারকারির তালিকায় ওই দিনগুলো ছুটির নাম দেখাবে। ওয়াইফাই ও খালা বিল আগের মতোই কাটা হবে। <b>সাবধান:</b> আগের তারিখ দিলে ওই দিনের মিল খরচ ০ হয়ে যাবে।</div>'
@@ -2101,7 +2215,7 @@ function sHol(){
     +'<label>কারণ (ঐচ্ছিক)</label><input id="hn" placeholder="যেমন: ঈদুল ফিতর, শীতের ছুটি…">'
     +'<button class="btn" onclick="addHol()">মেস ছুটি সেভ করুন</button></div>'
     +'<div class="card"><h2>মেস ছুটির তালিকা</h2>'+(l.map(function(h){
-      return '<div class="row"><span>'+(h.f===h.t?dfmt(h.f):dfmt(h.f)+' → '+dfmt(h.t))+(h.n?' <small class="mute">· '+esc(h.n)+'</small>':'')+'</span><a href="#" onclick="delHol(\''+h.id+'\');return false">✕</a></div>';
+      return '<div class="row"><span>'+(h.f===h.t?dfmt(h.f):dfmt(h.f)+' → '+dfmt(h.t))+(h.n?' <small class="mute">· '+esc(h.n)+'</small>':'')+'</span><button class="btn r sm" style="margin:0;padding:4px 10px;font-size:12px" onclick="delHol(\''+h.id+'\')">মুছুন</button></div>';
     }).join('')||'<span class="mute">কোনো ছুটি নেই</span>')+'</div>';
   khPrev();
 }
@@ -2162,7 +2276,7 @@ function sRat(){
     var b=r.b?D.B.find(function(x){return x.id===r.b}):null;
     var md=r.mode||'F';
     var bits=[r.F!=null?'F:'+r.F:'',r.N!=null?'N:'+r.N:'',r.D!=null?'D:'+r.D:''].filter(Boolean).join(' ');
-    return '<div class="row"><span>'+dfmt(r.day)+' · '+(b?esc(nm(b)):'সবাই')+'<em class="chip '+(md==='F'?'':'warn')+'">'+ML[md]+'</em><em class="chip">'+bits+'</em></span><a href="#" onclick="delRate(\''+r.id+'\');return false">✕</a></div>';
+    return '<div class="row"><span>'+dfmt(r.day)+' · '+(b?esc(nm(b)):'সবাই')+'<em class="chip '+(md==='F'?'':'warn')+'">'+ML[md]+'</em><em class="chip">'+bits+'</em></span><button class="btn r sm" style="margin:0;padding:4px 10px;font-size:12px" onclick="delRate(\''+r.id+'\')">মুছুন</button></div>';
   }).join('');
   $('#sub').innerHTML='<div class="card"><h2>ফিস্ট মিল রেট / Special Meal Rate</h2><p class="mute" style="font-size:13px;margin:0 0 6px">নির্দিষ্ট দিনের জন্য ফিস্ট রেট অথবা শুধু এক বেলা (শুধু রাত বা শুধু দুপুর) মিল চললে বর্ধিত বাজেট/রেট সেট করুন।</p>'
     +'<label>তারিখ</label>'+dInp('rd',today())
