@@ -1264,8 +1264,8 @@ function vMealView(){
   var def=today()<START_DATE?START_DATE:today();
   $('#main').innerHTML='<div class="card"><h2>মিলের হিসাব</h2><p class="mute" style="margin:0;font-size:13px">কোন বর্ডারের কোন দিন কী মিল চলছে তা এখানে দেখা যাবে। F=পূর্ণ, N=রাত+সকাল, D=দুপুর+সকাল, X=বন্ধ</p>'
     +'<div style="margin-top:10px;padding:9px 12px;border-radius:14px;background:rgba(255,236,196,.95);border:1px solid rgba(255,214,150,.95);color:#9a5f00;font-size:13px;font-weight:600;line-height:1.5">মিল পরিবর্তন করতে মিল ম্যানেজার এর সাথে যোগাযোগ করুন।</div>'
-    +'<label>তারিখ</label>'+dInp('vdt',def,START_DATE,'drawMV()')+'<div class="row" id="vbgt" style="margin-top:10px"></div><div id="vml"></div>'
-    +'<button class="btn g" onclick="mealPng(document.getElementById(\'vdt\').value)">মিলের হিসাবের ছবি ডাউনলোড</button></div>';
+    +'<button class="btn g" onclick="mealPng(document.getElementById(\'vdt\').value)">মিলের হিসাবের ছবি ডাউনলোড</button>'
+    +'<label>তারিখ</label>'+dInp('vdt',def,START_DATE,'drawMV()')+'<div class="row" id="vbgt" style="margin-top:10px"></div><div id="vml"></div></div>';
   drawMV();
 }
 function drawMV(){
@@ -1288,8 +1288,8 @@ function vMeal(){
   var def=minD();
   var cutDisplay=fmt12(D.s.cut||'17:00');
   $('#main').innerHTML='<div class="card"><h2>মিলের হিসাব</h2><p class="mute" style="margin:0;font-size:13px">যা সেট করবেন তা বদলানো পর্যন্ত চলবে। '+cutDisplay+' এর পর যা-ই বদলান, পরের দিন থেকে কার্যকর হবে। F=পূর্ণ, N=রাত+সকাল, D=দুপুর+সকাল, X=বন্ধ</p>'
-    +'<label>কোন রাত থেকে কার্যকর</label>'+dInp('mdt',def,def,'drawM()')+'<div class="row" id="bgt" style="margin-top:10px"></div><div id="ml"></div>'
-    +'<button class="btn g" onclick="mealPng(effD())">মিলের হিসাবের ছবি ডাউনলোড</button></div>';
+    +'<button class="btn g" onclick="mealPng(effD())">মিলের হিসাবের ছবি ডাউনলোড</button>'
+    +'<label>কোন রাত থেকে কার্যকর</label>'+dInp('mdt',def,def,'drawM()')+'<div class="row" id="bgt" style="margin-top:10px"></div><div id="ml"></div></div>';
   drawM();
 }
 function bgt(){
