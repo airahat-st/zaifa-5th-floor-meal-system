@@ -368,6 +368,7 @@ function norm(x){
   x.K=Array.isArray(x.K)?x.K:Object.values(x.K||{});
   x.H=Array.isArray(x.H)?x.H:Object.values(x.H||{});
   x.KH=Array.isArray(x.KH)?x.KH:Object.values(x.KH||{});
+  x.GM=Array.isArray(x.GM)?x.GM:Object.values(x.GM||{});
   x.Z=(x.Z&&typeof x.Z==='object')?x.Z:{};
   delete x.CF;
   x.G.forEach(function(c){
@@ -557,6 +558,7 @@ function pruneOldData(x){
   if(Array.isArray(x.R))x.R=x.R.filter(function(r){return r&&r.day&&r.day.slice(0,7)>=keepFrom});
   if(Array.isArray(x.H))x.H=x.H.filter(function(h){return h&&h.t&&h.t.slice(0,7)>=keepFrom});
   if(Array.isArray(x.KH))x.KH=x.KH.filter(function(k){return k&&k.t&&k.t.slice(0,7)>=keepFrom});
+  if(Array.isArray(x.GM))x.GM=x.GM.filter(function(g){return g&&g.day&&g.day.slice(0,7)>=keepFrom});
   if(x.Z&&typeof x.Z==='object'){
     Object.keys(x.Z).forEach(function(d){if(d.slice(0,7)<keepFrom)delete x.Z[d]});
   }
@@ -762,6 +764,33 @@ function rate(b,d,m){
 }
 /* বাজেট = শুধু বর্ডারদের মিলের যোগফল। খালার মিল আলাদা যোগ হয় না (এই বাজেটের ভেতর থেকেই চলে)।
    যেমন ২৩ জন F হলে ২৩×৭৫ = ১৭২৫ ৳ */
+function guestModeOn(gm,d){
+  if(!gm||d<START_DATE)return 'X';
+  if(holOf(d))return 'X';
+  var ko=khOffOn(d);
+  if(ko&&ko.m==='F')return 'X';
+  var m=gm.m||'F';
+  if(ko){
+    if(ko.m==='N'){if(m==='F')m='D';else if(m==='N')m='X'}
+    else if(ko.m==='D'){if(m==='F')m='N';else if(m==='D')m='X'}
+  }
+  var smd=specModeOn(d);
+  if(smd==='D'){if(m==='F')m='D';else if(m==='N')m='X'}
+  else if(smd==='N'){if(m==='F')m='N';else if(m==='D')m='X'}
+  return m;
+}
+function guestMealsOn(d,bid){
+  var out=[];
+  for(var i=0;i<D.GM.length;i++){
+    var g=D.GM[i];
+    if(!g||g.day!==d)continue;
+    if(bid&&g.b!==bid)continue;
+    var em=guestModeOn(g,d);
+    if(em==='X')continue;
+    out.push({g:g,m:em,q:+g.q||1});
+  }
+  return out;
+}
 function cnt(d){
   if(d<START_DATE)return {n:0,m:0,u:0,kh:0,sug:0};
   var n=0,m=0,u=0,t=0;
@@ -770,7 +799,13 @@ function cnt(d){
     if(x==='X')continue;
     m++;if(x!=='D')n++;if(x!=='N')u++;t+=rate(b,d,x);
   }
-  return {n:n,m:m,u:u,kh:D.s.kh,sug:t};
+  var gms=guestMealsOn(d);
+  for(var j=0;j<gms.length;j++){
+    var gm=gms[j],gb=D.B.find(function(q){return q.id===gm.g.b})||{id:gm.g.b};
+    m+=gm.q;if(gm.m!=='D')n+=gm.q;if(gm.m!=='N')u+=gm.q;
+    t+=gm.q*rate(gb,d,gm.m);
+  }
+  return {n:n,m:m,u:u,kh:D.s.kh,sug:rnd(t)};
 }
 function carryOf(b,mo){return 0}
 function glb(c){
@@ -795,8 +830,18 @@ function sm(b,ms,noCarry){
   };
   var bl=ch(function(c){return c.k!=='e'}),ex=ch(function(c){return c.k==='e'});
   var s=function(a){return a.reduce(function(x,y){return x+y[1]},0)};
+  var gml=0,gms=[];
+  for(var gi=0;gi<D.GM.length;gi++){
+    var g=D.GM[gi];
+    if(!g||g.b!==b.id||!g.day||g.day.slice(0,7)!==mo||g.day>to||g.day<START_DATE)continue;
+    var em=guestModeOn(g,g.day);if(em==='X')continue;
+    var q=+g.q||1,cost=rnd(q*rate(b,g.day,em));
+    gml+=cost;gms.push([g.day,em,q,cost,g.note||'']);
+  }
+  gms.sort(function(x,y){return x[0]<y[0]?-1:(x[0]>y[0]?1:0)});
+  ml=rnd(ml+gml);
   var carry=noCarry?0:carryOf(b,mo);
-  return {ml:rnd(ml),pay:rnd(pay),pays:pl,bl:bl,ex:ex,h:h,carry:rnd(carry),bal:rnd(carry+pay-ml-s(bl)-s(ex))};
+  return {ml:ml,gml:rnd(gml),gms:gms,pay:rnd(pay),pays:pl,bl:bl,ex:ex,h:h,carry:rnd(carry),bal:rnd(carry+pay-ml-s(bl)-s(ex))};
 }
 function mc(b,ms){
   var to=mend(ms)<today()?mend(ms):today();var f=0,n=0,d=0;
@@ -1116,6 +1161,7 @@ function vExp(){
       +'<div class="sec">জমাকৃত টাকা<em class="chip '+(s.pays.length?'ok':'')+'">'+s.pays.length+' বার</em></div>'+gv(s.pays)
       +'<div class="row" style="font-weight:700"><span>মোট জমাকৃত টাকা</span><b style="color:var(--ok)">'+s.pay+' ৳</b></div>'
       +'<div class="row"><span>মিল খরচ (Meals)</span><b>'+s.ml+'</b></div>'
+      +(s.gml?'<div class="row" style="font-size:12.5px;color:var(--mut)"><span>↳ এর মধ্যে গেস্ট মিল ('+s.gms.map(function(x){return cfmt(x[0])+' '+x[1]+(x[2]>1?'×'+x[2]:'')+(x[4]?' · '+esc(x[4]):'')}).join(', ')+')</span><b>'+s.gml+' ৳</b></div>':'')
       +'<div class="row"><span>মিল সংখ্যা (F/N/D)</span><b>'+mc(b,ms)+'</b></div>'
       +'<div class="sec">বিল (খালার বেতন, ওয়াইফাই)<em class="chip '+(s.bl.length?'ok':'')+'">'+(s.bl.length?'যোগ হয়েছে':'এখনো যোগ হয়নি')+'</em></div>'+t(s.bl)
       +'<div class="sec">এক্সট্রা খরচ</div>'+t(s.ex,1)+'<div class="sec">মিল ইতিহাস</div><div style="font-size:11px;color:var(--mut);margin-top:2px;line-height:1.4">যেমন: 1F = ১ তারিখ পূর্ণ মিল (F=পূর্ণ, N=রাত, D=দুপুর, X=বন্ধ)</div><div class="h">'+(s.h.join('')||'—')+'</div></div>';
@@ -1135,11 +1181,91 @@ function expPng(ms){
     rows,[175,110,230,230,80,160],['l','r','r','r','r','r'],'expense-'+mo+'.png',['মোট'].concat(T0));
 }
 
+function mealPng(d){
+  if(!d||d<START_DATE)d=START_DATE;
+  var mo=d.slice(0,7),c=cnt(d),list=curB().filter(function(b){return !b.nbz});
+  var M={F:'F · পূর্ণ',N:'N · রাত হাফ',D:'D · দুপুর হাফ',X:'X · বন্ধ'};
+  var COL={F:['#0f9d6e','#fff'],N:['#172554','#fff'],D:['#fef08a','#854d0e'],X:['#dc2626','#fff']};
+  var ko=khOffOn(d),hl=holOf(d),smd=specModeOn(d);
+  var L2=['কার কোন বেলার মিল চলছে তার হিসাব'];
+  if(hl)L2.push('🏖️ মেস ছুটি'+(hl.n?' · '+hl.n:''));
+  else if(ko)L2.push('🏖️ খালার ছুটি ('+(ko.m==='F'?'পূর্ণ দিন':(ko.m==='N'?'রাত বন্ধ':'দুপুর বন্ধ'))+')'+(ko.n?' · '+ko.n:''));
+  else if(smd)L2.push('⭐ স্পেশাল মিল রেট ('+(smd==='D'?'শুধু দুপুর':'শুধু রাত')+')');
+  var W=794,pad=20,gap=14,colW=(W-pad*2-gap)/2,y0=hHt(L2),dh=76,rh=42,hdh=38;
+  var half=Math.ceil(list.length/2),cols=[list.slice(0,half),list.slice(half)];
+  var colH=function(items){return hdh+items.reduce(function(a,b){return a+rh+guestMealsOn(d,b.id).length*22},0)};
+  var TH=Math.max(colH(cols[0]),colH(cols[1])),nh=44,H=y0+dh+14+TH+14+nh+46;
+  mk(W,H,function(x){
+    bg(x,W,H);hdr(x,W,'জাইফা ছাত্রাবাস ৫ম তলাঃ মিল সিস্টেম',L2,mo);
+    var X=pad,CW=W-pad*2,y=y0;
+    card(x,X,y,CW,dh,20);
+    var dtTxt='📅 '+dfmt(d)+' · '+wd(d);
+    x.font=F(800,17);
+    var dtw=x.measureText(dtTxt).width+30;
+    x.save();rr(x,X+14,y+16,dtw,44,14);
+    var dg=x.createLinearGradient(X+14,y+16,X+14+dtw,y+60);dg.addColorStop(0,'#1f6feb');dg.addColorStop(1,'#7a5cff');
+    x.fillStyle=dg;x.fill();x.restore();
+    x.textAlign='left';x.fillStyle='#fff';x.font=F(800,17);x.fillText(dtTxt,X+29,y+44);
+    x.textAlign='right';x.fillStyle='#0f8a5f';x.font=F(800,20);x.fillText('মোট বাজেট: '+c.sug+' ৳',X+CW-18,y+34);
+    x.fillStyle='#6a7487';x.font=F(600,13);x.fillText('রাত '+c.n+' · সকাল '+c.m+' · দুপুর '+c.u,X+CW-18,y+56);
+    y+=dh+14;
+    var drawCol=function(x0,items,offset){
+      var cth=colH(items);
+      card(x,x0,y,colW,cth,18);
+      x.save();rr(x,x0,y,colW,cth,18);x.clip();
+      var hg=x.createLinearGradient(x0,0,x0+colW,0);hg.addColorStop(0,'#1f6feb');hg.addColorStop(1,'#5b6cff');
+      x.fillStyle=hg;x.fillRect(x0,y,colW,hdh);
+      x.fillStyle='#fff';x.font=F(700,15);
+      x.textAlign='left';x.fillText('নাম ও রুম',x0+14,y+24);
+      x.textAlign='right';x.fillText('মিল',x0+colW-14,y+24);
+      var ry=y+hdh;
+      items.forEach(function(b,j){
+        var gms=guestMealsOn(d,b.id),rowH=rh+gms.length*22,m=modeOn(b,d),cl=COL[m]||COL.X;
+        x.fillStyle=j%2?'#ffffff':'#f6f8fe';
+        x.fillRect(x0,ry,colW,rowH);
+        var label=(offset+j+1)+'. '+nm(b,mo);
+        x.textAlign='left';x.font=F(700,14.5);x.fillStyle='#141a26';
+        x.fillText(label,x0+14,ry+26);
+        var nw=x.measureText(label).width;
+        x.font=F(500,12.5);x.fillStyle='#6a7487';
+        x.fillText('('+b.r+')',x0+14+nw+5,ry+26);
+        var txt=M[m]||m;
+        x.font=F(700,12.5);
+        var pw=x.measureText(txt).width+20,px=x0+colW-12-pw,py=ry+7;
+        rr(x,px,py,pw,28,12);x.fillStyle=cl[0];x.fill();
+        x.textAlign='center';x.fillStyle=cl[1];x.fillText(txt,px+pw/2,py+19);
+        gms.forEach(function(gm,gi){
+          var gy=ry+rh+gi*22,gcl=COL[gm.m]||COL.X,gtxt=M[gm.m]||gm.m;
+          var glbl='↳ গেস্ট'+(gm.q>1?' ×'+gm.q:'')+(gm.g.note?' · '+gm.g.note:'');
+          x.textAlign='left';x.font=F(600,11.5);x.fillStyle='#5b6cff';
+          x.fillText(glbl,x0+22,gy+12);
+          x.font=F(700,10.5);
+          var gpw=x.measureText(gtxt).width+14,gpx=x0+colW-12-gpw,gpy=gy-1;
+          rr(x,gpx,gpy,gpw,18,9);x.fillStyle=gcl[0];x.fill();
+          x.textAlign='center';x.fillStyle=gcl[1];x.fillText(gtxt,gpx+gpw/2,gpy+13);
+        });
+        ry+=rowH;
+        x.strokeStyle='rgba(30,50,120,.08)';x.lineWidth=1;x.beginPath();x.moveTo(x0,ry);x.lineTo(x0+colW,ry);x.stroke();
+      });
+      x.restore();
+    };
+    drawCol(pad,cols[0],0);
+    if(cols[1].length)drawCol(pad+colW+gap,cols[1],half);
+    var ny=y+TH+14;
+    x.save();rr(x,pad,ny,CW,nh,14);
+    var ng=x.createLinearGradient(pad,ny,pad+CW,ny+nh);ng.addColorStop(0,'#fff8e1');ng.addColorStop(1,'#ffebb3');
+    x.fillStyle=ng;x.fill();x.strokeStyle='rgba(217,119,6,.45)';x.lineWidth=1.2;x.stroke();x.restore();
+    x.textAlign='center';x.font=F(700,14.5);x.fillStyle='#9a5f00';
+    x.fillText('মিল পরিবর্তন করতে মিল ম্যানেজারের সাথে যোগাযোগ করুন।',W/2,ny+27);
+    ftr(x,W,H-18);
+  },'meal-'+d+'.png');
+}
 function vMealView(){
   var def=today()<START_DATE?START_DATE:today();
   $('#main').innerHTML='<div class="card"><h2>মিলের হিসাব</h2><p class="mute" style="margin:0;font-size:13px">কোন বর্ডারের কোন দিন কী মিল চলছে তা এখানে দেখা যাবে। F=পূর্ণ, N=রাত+সকাল, D=দুপুর+সকাল, X=বন্ধ</p>'
     +'<div style="margin-top:10px;padding:9px 12px;border-radius:14px;background:rgba(255,236,196,.95);border:1px solid rgba(255,214,150,.95);color:#9a5f00;font-size:13px;font-weight:600;line-height:1.5">মিল পরিবর্তন করতে মিল ম্যানেজার এর সাথে যোগাযোগ করুন।</div>'
-    +'<label>তারিখ</label>'+dInp('vdt',def,START_DATE,'drawMV()')+'<div class="row" id="vbgt" style="margin-top:10px"></div><div id="vml"></div></div>';
+    +'<label>তারিখ</label>'+dInp('vdt',def,START_DATE,'drawMV()')+'<div class="row" id="vbgt" style="margin-top:10px"></div><div id="vml"></div>'
+    +'<button class="btn g" onclick="mealPng(document.getElementById(\'vdt\').value)">মিলের হিসাবের ছবি ডাউনলোড</button></div>';
   drawMV();
 }
 function drawMV(){
@@ -1149,8 +1275,12 @@ function drawMV(){
   $('#vbgt').innerHTML='<span><b>'+dfmt(d)+'</b> · '+wd(d)+'<br><small class="mute">সকাল '+c.m+' · দুপুর '+c.u+' · রাত '+c.n+' · খালা '+c.kh+' জন (বাজেটের ভেতরেই)</small></span><b style="font-size:20px">'+c.sug+' ৳</b>';
   var vko=khOffOn(d);
   $('#vml').innerHTML=khOffBanner(vko,d)+curB().filter(function(b){return !b.nbz}).map(function(b,i){
-    var m=modeOn(b,d);
-    return '<div class="mr"><span>'+(i+1)+'. '+esc(nm(b,d.slice(0,7)))+' <small class="mute">'+b.r+'</small></span><em class="chip '+CL[m]+'">'+M[m]+'</em></div>';
+    var m=modeOn(b,d),gms=guestMealsOn(d,b.id);
+    var gmHtml=gms.map(function(gm,gi){
+      var last=gi===gms.length-1;
+      return '<div style="display:flex;justify-content:space-between;align-items:center;padding:2px 0 '+(last?'8px':'3px')+' 18px;font-size:12px;color:var(--mut);'+(last?'border-bottom:1px solid var(--hair)':'')+'"><span>↳ গেস্ট মিল'+(gm.q>1?' (×'+gm.q+')':'')+(gm.g.note?' · '+esc(gm.g.note):'')+'</span><em class="chip '+CL[gm.m]+'" style="font-size:10.5px;padding:2px 8px">'+M[gm.m]+'</em></div>';
+    }).join('');
+    return '<div class="mr"'+(gms.length?' style="border-bottom:0;padding-bottom:3px"':'')+'><span>'+(i+1)+'. '+esc(nm(b,d.slice(0,7)))+' <small class="mute">'+b.r+'</small></span><em class="chip '+CL[m]+'">'+M[m]+'</em></div>'+gmHtml;
   }).join('');
 }
 function vMeal(){
@@ -1158,7 +1288,8 @@ function vMeal(){
   var def=minD();
   var cutDisplay=fmt12(D.s.cut||'17:00');
   $('#main').innerHTML='<div class="card"><h2>মিলের হিসাব</h2><p class="mute" style="margin:0;font-size:13px">যা সেট করবেন তা বদলানো পর্যন্ত চলবে। '+cutDisplay+' এর পর যা-ই বদলান, পরের দিন থেকে কার্যকর হবে। F=পূর্ণ, N=রাত+সকাল, D=দুপুর+সকাল, X=বন্ধ</p>'
-    +'<label>কোন রাত থেকে কার্যকর</label>'+dInp('mdt',def,def,'drawM()')+'<div class="row" id="bgt" style="margin-top:10px"></div><div id="ml"></div></div>';
+    +'<label>কোন রাত থেকে কার্যকর</label>'+dInp('mdt',def,def,'drawM()')+'<div class="row" id="bgt" style="margin-top:10px"></div><div id="ml"></div>'
+    +'<button class="btn g" onclick="mealPng(effD())">মিলের হিসাবের ছবি ডাউনলোড</button></div>';
   drawM();
 }
 function bgt(){
@@ -1170,8 +1301,12 @@ function drawM(){
   var d=effD(),M={F:'F · পূর্ণ',N:'N · রাত হাফ',D:'D · দুপুর হাফ',X:'X · বন্ধ'},CL={F:'mf',N:'mn',D:'md',X:'mx'};
   var mko=khOffOn(d);
   $('#ml').innerHTML=khOffBanner(mko,d)+curB().filter(function(b){return !b.nbz}).map(function(b,i){
-    var cur=modeOn(b,d);
-    return '<div class="mr"><span>'+(i+1)+'. '+esc(nm(b))+' <small class="mute">'+b.r+'</small></span><select class="msel '+CL[cur]+'" onchange="setM(\''+b.id+'\',this.value,this)">'+Object.keys(M).map(function(k){return '<option value="'+k+'" '+(cur===k?'selected':'')+'>'+M[k]+'</option>'}).join('')+'</select></div>';
+    var cur=modeOn(b,d),gms=guestMealsOn(d,b.id);
+    var gmHtml=gms.map(function(gm,gi){
+      var last=gi===gms.length-1;
+      return '<div style="display:flex;justify-content:space-between;align-items:center;padding:2px 0 '+(last?'8px':'3px')+' 18px;font-size:12px;color:var(--mut);'+(last?'border-bottom:1px solid var(--hair)':'')+'"><span>↳ গেস্ট মিল'+(gm.q>1?' (×'+gm.q+')':'')+(gm.g.note?' · '+esc(gm.g.note):'')+'</span><em class="chip '+CL[gm.m]+'" style="font-size:10.5px;padding:2px 8px">'+M[gm.m]+'</em></div>';
+    }).join('');
+    return '<div class="mr"'+(gms.length?' style="border-bottom:0;padding-bottom:3px"':'')+'><span>'+(i+1)+'. '+esc(nm(b))+' <small class="mute">'+b.r+'</small></span><select class="msel '+CL[cur]+'" onchange="setM(\''+b.id+'\',this.value,this)">'+Object.keys(M).map(function(k){return '<option value="'+k+'" '+(cur===k?'selected':'')+'>'+M[k]+'</option>'}).join('')+'</select></div>'+gmHtml;
   }).join('');
   bgt();
 }
@@ -1182,12 +1317,13 @@ function setM(id,m,el){
 }
 
 function vMore(){
-  var S=[['pay','টাকা জমা'],['chg','বিল / এক্সট্রা'],['kha','খালা পেমেন্ট'],['set','মিল রেট'],['rat','ফিস্ট / স্পেশাল রেট'],['hol','ছুটি / মিল বন্ধ'],['bor','বর্ডার'],['bak','ব্যাকআপ এবং ডেটা ক্লিন']];
+  var S=[['pay','টাকা জমা'],['chg','বিল / এক্সট্রা'],['kha','খালা পেমেন্ট'],['gst','গেস্ট মিল'],['set','মিল রেট'],['rat','ফিস্ট / স্পেশাল রেট'],['hol','ছুটি / মিল বন্ধ'],['bor','বর্ডার'],['bak','ব্যাকআপ এবং ডেটা ক্লিন']];
   if(isSuper())S.unshift(['mgr','👑 ম্যানেজার']);
   $('#main').innerHTML='<div class="pills">'+S.map(function(s){return '<button class="'+(SUB===s[0]?'on':'')+'" onclick="SUB=\''+s[0]+'\';vMore()">'+s[1]+'</button>'}).join('')+'</div><div id="sub"></div>';
   if(SUB==='pay')sPay();
   else if(SUB==='chg')sChg();
   else if(SUB==='kha')sKha();
+  else if(SUB==='gst')sGst();
   else if(SUB==='bor')sBor();
   else if(SUB==='rat')sRat();
   else if(SUB==='hol')sHol();
@@ -1388,6 +1524,37 @@ function voidP(id){
   if(!confirm('এই জমা বাতিল করবেন?'))return;
   D.P.find(function(p){return p.id===id}).v=1;
   if(save())sPay();
+}
+
+function sGst(){
+  var M={F:'F · পূর্ণ মিল',N:'N · শুধু রাত',D:'D · শুধু দুপুর'},CL={F:'mf',N:'mn',D:'md'};
+  var l=D.GM.slice().sort(function(a,b){return a.day<b.day?1:(a.day>b.day?-1:0)}).slice(0,25);
+  $('#sub').innerHTML='<div class="card"><h2>গেস্ট মিল</h2>'
+    +'<p class="mute" style="font-size:13px;margin:0 0 8px">কোনো বর্ডারের বন্ধু বা অতিথির মিল চালালে এখান থেকে যোগ করুন। খরচটি উক্ত বর্ডারের হিসাব থেকে কাটা হবে এবং বাজারের বাজেট ও মিলের হিসাবেও যুক্ত হবে।</p>'
+    +'<label>কোন বর্ডারের গেস্ট</label><select id="gb">'+opts(curB())+'</select>'
+    +'<label>তারিখ</label>'+dInp('gd',today(),START_DATE)
+    +'<label>কোন বেলার মিল</label><select id="gm"><option value="F">F · পূর্ণ মিল (রাত + সকাল + দুপুর)</option><option value="N">N · শুধু রাত (রাত + সকাল)</option><option value="D">D · শুধু দুপুর (সকাল + দুপুর)</option></select>'
+    +'<label>গেস্ট সংখ্যা</label><input id="gq" type="number" min="1" value="1">'
+    +'<label>নোট (ঐচ্ছিক)</label><input id="gn" placeholder="যেমন: বন্ধুর নাম বা বিবরণ…">'
+    +'<button class="btn" onclick="addGst()">গেস্ট মিল সেভ করুন</button></div>'
+    +'<div class="card"><h2>সাম্প্রতিক গেস্ট মিল</h2>'+(l.map(function(g){
+      var b=D.B.find(function(x){return x.id===g.b})||{id:g.b,n:'অজানা',r:''};
+      var em=guestModeOn(g,g.day),q=+g.q||1,cost=em==='X'?0:rnd(q*rate(b,g.day,em));
+      return '<div class="row"><span><b>'+esc(nm(b,g.day.slice(0,7)))+'</b> · '+dfmt(g.day)+(q>1?' · '+q+' জন':'')+(g.note?' <small class="mute">· '+esc(g.note)+'</small>':'')+' <em class="chip '+(CL[g.m]||'')+'">'+(M[g.m]||g.m)+'</em></span><b>'+cost+' ৳ <a href="#" onclick="delGst(\''+g.id+'\');return false">✕</a></b></div>';
+    }).join('')||'<span class="mute">কোনো গেস্ট মিল নেই</span>')+'</div>';
+}
+function addGst(){
+  var b=$('#gb').value,d=$('#gd').value,m=$('#gm').value,q=+$('#gq').value||1,n=($('#gn').value||'').trim();
+  if(!b)return toast('বর্ডার বেছে নিন');
+  if(!d||d<START_DATE)return toast('সঠিক তারিখ দিন');
+  if(q<1)return toast('গেস্ট সংখ্যা কমপক্ষে ১ দিন');
+  D.GM.push({id:uid(),b:b,day:d,m:m,q:q,note:n});
+  if(save()){toast('গেস্ট মিল সেভ হয়েছে');sGst()}
+}
+function delGst(id){
+  if(!confirm('এই গেস্ট মিল মুছে ফেলবেন?'))return;
+  D.GM=D.GM.filter(function(g){return g.id!==id});
+  if(save()){toast('মুছে ফেলা হয়েছে');sGst()}
 }
 
 /* ===== খালা পেমেন্ট ===== */
@@ -1719,7 +1886,7 @@ function vSum(){
     var bt=0,xt=0;bs.forEach(function(g){bt+=sumAl(g)});xs.forEach(function(g){xt+=sumAl(g)});
     var z=D.Z[d]||{},bb=D.B.find(function(x){return x.id===z.by});
     var fc=0,nc=0,dc=0;
-    if(live){D.B.forEach(function(b){var md=modeOn(b,d);if(md==='F')fc++;else if(md==='N')nc++;else if(md==='D')dc++});tb+=cc.sug}
+    if(live){D.B.forEach(function(b){var md=modeOn(b,d);if(md==='F')fc++;else if(md==='N')nc++;else if(md==='D')dc++});guestMealsOn(d).forEach(function(gm){if(gm.m==='F')fc+=gm.q;else if(gm.m==='N')nc+=gm.q;else if(gm.m==='D')dc+=gm.q});tb+=cc.sug}
     tbl=rnd(tbl+bt);tx=rnd(tx+xt);bs.forEach(function(g){if(g.k==='u')tk=rnd(tk+sumAl(g));else if(g.k==='i')tw=rnd(tw+sumAl(g))});
     var dt=rnd((live?cc.sug:0)+xt+bt);tt=rnd(tt+dt);
     var cls='srow'+(d===td?' td':'')+(d>td?' fu':'');
