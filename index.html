@@ -1040,9 +1040,9 @@ function vToday(){
   if(mgr){
     var byVal=z.gi==null?'':z.gi;
     mgrBlock='<label>বদলাতে চাইলে</label><select id="by" onchange="setTodayBy(\''+d+'\',this.value)"><option value="">—</option>'+opts(bzB(),z.by,d.slice(0,7))+'</select>'
-      +'<label>টাকা দেওয়া হয়েছেঃ</label><input id="gi" type="number" min="0" value="'+byVal+'" oninput="rt('+totSpent+')">';
+      +'<label>বাজারকারিকে টাকা দেওয়া হয়েছেঃ</label><input id="gi" type="number" min="0" value="'+byVal+'" oninput="rt('+totSpent+')">';
   }else{
-    mgrBlock='<div class="row"><span>টাকা দেওয়া হয়েছেঃ</span><b>'+(z.gi==null?'—':(z.gi+' ৳'))+'</b></div>';
+    mgrBlock='<div class="row"><span>বাজারকারিকে টাকা দেওয়া হয়েছেঃ</span><b>'+(z.gi==null?'—':(z.gi+' ৳'))+'</b></div>';
   }
   var retText=mgr?'':ret;
   var saveBtn=mgr?'<button class="btn" onclick="saveZ(\''+d+'\')">সেভ</button>':'';
@@ -1052,9 +1052,9 @@ function vToday(){
       +'</div>')
     :'';
   var extraRows=(afterCut||bazarEx>0)
-    ?('<div class="row"'+(bazarNotesHtml?' style="border-bottom:0;padding-bottom:2px"':'')+'><span>বাজারের এক্সট্রা খরচ হয়েছেঃ</span><b>'+bazarEx+' ৳</b></div>'
+    ?('<div class="row"'+(bazarNotesHtml?' style="border-bottom:0;padding-bottom:2px"':'')+'><span>বাজারের জন্য মোট এক্সট্রা খরচ হয়েছেঃ</span><b>'+bazarEx+' ৳</b></div>'
       +bazarNotesHtml
-      +'<div class="row" style="font-weight:700"><span>মোট খরচ হয়েছেঃ</span><b>'+totSpent+' ৳</b></div>')
+      +'<div class="row" style="font-weight:700"><span>আজকের বাজারের জন্য মোট খরচ হয়েছেঃ</span><b>'+totSpent+' ৳</b></div>')
     :'';
   $('#main').innerHTML=
     '<div class="card"><h2>'+dayLbl+' বাজার<small>'+dfmt(d)+' · '+wd(d)+'</small></h2>'+cutNote+(d<START_DATE?'<p class="mute">সিস্টেম '+nfmt(START_DATE)+' থেকে শুরু। এর আগে সব মিল X (0) দেখাবে।</p>':'')
@@ -1063,7 +1063,7 @@ function vToday(){
     +mgrBlock
     +'<div class="row"><span>আজকের বাজারের বাজেটঃ</span><b>'+c.sug+' ৳</b></div>'
     +extraRows
-    +'<div class="row"><span>'+(afterCut?'ম্যানেজারকে ফেরত দিয়েছেনঃ':'ফেরত আসবেঃ')+'</span><b id="rt">'+retText+'</b></div>'
+    +'<div class="row"><span>'+(afterCut?'বাজারকারি ম্যানেজারকে ফেরত দিয়েছেনঃ':'ফেরত আসবেঃ')+'</span><b id="rt">'+retText+'</b></div>'
     +saveBtn+'<button class="btn g" onclick="saveZ(\''+d+'\',1)">'+dayLbl+' বাজারের ছবি ডাউনলোড</button></div>'
     ;
   if(mgr)rt(totSpent);
