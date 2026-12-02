@@ -932,8 +932,23 @@ function tblPng(t1,t2,month,head,rows,wd_,al,name,foot){
     x.restore();ftr(x,W,y0+TH+38);
   },name);
 }
+function bazarExtraItemsOn(d){
+  var items=[];
+  for(var i=0;i<D.G.length;i++){
+    var g=D.G[i];
+    if(g&&g.k==='e'&&g.st==='added'&&g.date===d&&(g.sub==='bazar'||(!g.sub&&/বাজার/.test(g.lb||'')))){
+      items.push({note:g.note||(g.lb||'বাজারের এক্সট্রা'),tot:rnd(+g.tot||0)});
+    }
+  }
+  return items;
+}
+function bazarExtraOn(d){
+  var t=0,items=bazarExtraItemsOn(d);
+  for(var i=0;i<items.length;i++)t+=items[i].tot;
+  return rnd(t);
+}
 function buyerPng(d){
-  var c=cnt(d),z=D.Z[d]||{},by=D.B.find(function(b){return b.id===z.by}),gi=z.gi,bud=c.sug,ret=gi==null?null:Math.max(0,gi-bud);
+  var c=cnt(d),z=D.Z[d]||{},by=D.B.find(function(b){return b.id===z.by}),gi=z.gi,bex=bazarExtraOn(d),bud=rnd(c.sug+bex),ret=gi==null?null:Math.max(0,rnd(gi-bud));
   var isNx=d>today(),dayLbl=isNx?'আগামীকালের':'আজকের',ko=khOffOn(d),smd=specModeOn(d);
   var offN=(ko&&(ko.m==='N'||ko.m==='F'))||smd==='D',offD=(ko&&(ko.m==='D'||ko.m==='F'))||smd==='N';
   var L2=[dayLbl+' বাজার তালিকা',wd(d)+' · '+dfmt(d)];
@@ -982,7 +997,7 @@ function buyerPng(d){
     });
     y+=TH+14;
     card(x,X,y,CW,174,22);x.save();rr(x,X,y,CW,174,22);x.clip();
-    var bl=[[dayLbl+' বাজারের বাজেট',bud+' ৳','#ffffff','#141a26'],['টাকা দেওয়া হয়েছে',gi==null?'—':gi+' ৳','#f6f8fe','#141a26'],['ফেরত আসবে',ret==null?'—':ret+' ৳',null,'#fff']];
+    var bl=[[dayLbl+' বাজারের বাজেট'+(bex?' (+'+bex+' এক্সট্রা)':''),bud+' ৳','#ffffff','#141a26'],['টাকা দেওয়া হয়েছে',gi==null?'—':gi+' ৳','#f6f8fe','#141a26'],['ফেরত আসবে',ret==null?'—':ret+' ৳',null,'#fff']];
     bl.forEach(function(it,i){
       var l=it[0],v=it[1],bgc=it[2],vc=it[3],ry=y+i*58;
       if(bgc)x.fillStyle=(bgc==='#ffffff'?'rgba(255,255,255,.7)':'rgba(240,245,255,.45)');else{var g=x.createLinearGradient(X,0,X+CW,0);g.addColorStop(0,'#0f9d6e');g.addColorStop(1,'#2fd3a0');x.fillStyle=g}
@@ -1001,42 +1016,55 @@ var SVG={
 };
 
 function vToday(){
-  var afterCut=isAfterCut(),d=afterCut?addDay(today(),1):today();
-  var dayLbl=afterCut?'আগামীকালের':'আজকের';
+  var afterCut=isAfterCut(),d=today();
+  var dayLbl='আজকের';
   var c=cnt(d),z=D.Z[d]||{},k=c.kh,bb=D.B.find(function(b){return b.id===z.by}),mgr=isMgr();
-  var cutNote=afterCut?'<div style="margin:0 0 10px;padding:7px 11px;border-radius:12px;background:rgba(10,124,255,.1);color:var(--acc);font-size:12px;font-weight:600">কাটঅফ সময় ('+fmt12(D.s.cut||'17:00')+') পার হওয়ায় আগামীকালের তথ্য দেখানো হচ্ছে</div>':'';
+  var cutNote=afterCut?'<div style="margin:0 0 10px;padding:9px 12px;border-radius:14px;background:rgba(15,157,110,.13);border:1px solid rgba(15,157,110,.28);color:var(--ok);font-size:13px;font-weight:700;line-height:1.5">✅ আজকের বাজার সম্পন্ন হয়েছে</div>':'';
   var hl=holOf(d),ko=khOffOn(d);
   if(hl||(ko&&ko.m==='F')){
     var hTitle=hl?('ছুটি চলছে'+(hl.n?' — '+esc(hl.n):'')):('খালার ছুটি'+(ko.n?' — '+esc(ko.n):''));
-    $('#main').innerHTML='<div class="card"><h2>'+dayLbl+' বাজার<small>'+dfmt(d)+' · '+wd(d)+'</small></h2>'+cutNote+'<div style="padding:12px 14px;border-radius:14px;background:rgba(255,236,196,.95);border:1px solid rgba(255,214,150,.95);color:#9a5f00;font-size:14px;font-weight:600;line-height:1.6">🏖️ '+hTitle+'<br>'+(afterCut?'আগামীকাল':'আজ')+' কোনো বাজার হবে না, মিল বন্ধ এবং বাজারকারির ছুটি।</div></div>';return;
+    $('#main').innerHTML='<div class="card"><h2>'+dayLbl+' বাজার<small>'+dfmt(d)+' · '+wd(d)+'</small></h2>'+cutNote+'<div style="padding:12px 14px;border-radius:14px;background:rgba(255,236,196,.95);border:1px solid rgba(255,214,150,.95);color:#9a5f00;font-size:14px;font-weight:600;line-height:1.6">🏖️ '+hTitle+'<br>আজ কোনো বাজার হবে না, মিল বন্ধ এবং বাজারকারির ছুটি।</div></div>';return;
   }
   var smd=specModeOn(d),offN=(ko&&ko.m==='N')||smd==='D',offD=(ko&&ko.m==='D')||smd==='N';
   var kn=offN?0:k,ku=offD?0:k;
-  var ret=z.gi==null?'—':(+z.gi>=c.sug?((+z.gi-c.sug)+' ৳'):('০ ৳ (বাজেটের চেয়ে '+(c.sug-z.gi)+' ৳ কম দেওয়া)'));
+  var bazarItems=bazarExtraItemsOn(d),bazarEx=rnd(bazarItems.reduce(function(a,x){return a+x.tot},0)),totSpent=rnd(c.sug+bazarEx);
+  var ret=z.gi==null?'—':(+z.gi>=totSpent?(rnd(+z.gi-totSpent)+' ৳'):('০ ৳ (মোট খরচের চেয়ে '+rnd(totSpent-z.gi)+' ৳ কম দেওয়া)'));
   var mgrBlock='';
   if(mgr){
     var byVal=z.gi==null?'':z.gi;
     mgrBlock='<label>বদলাতে চাইলে</label><select id="by" onchange="setTodayBy(\''+d+'\',this.value)"><option value="">—</option>'+opts(bzB(),z.by,d.slice(0,7))+'</select>'
-      +'<label>টাকা দেওয়া হয়েছেঃ</label><input id="gi" type="number" min="0" value="'+byVal+'" oninput="rt('+c.sug+')">';
+      +'<label>টাকা দেওয়া হয়েছেঃ</label><input id="gi" type="number" min="0" value="'+byVal+'" oninput="rt('+totSpent+')">';
   }else{
     mgrBlock='<div class="row"><span>টাকা দেওয়া হয়েছেঃ</span><b>'+(z.gi==null?'—':(z.gi+' ৳'))+'</b></div>';
   }
   var retText=mgr?'':ret;
   var saveBtn=mgr?'<button class="btn" onclick="saveZ(\''+d+'\')">সেভ</button>':'';
+  var bazarNotesHtml=bazarItems.length
+    ?('<div style="padding:2px 0 6px 10px;border-bottom:1px solid var(--hair)">'
+      +bazarItems.map(function(it){return '<div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut);padding:2px 0"><span>• '+esc(it.note)+'</span><b>'+it.tot+' ৳</b></div>'}).join('')
+      +'</div>')
+    :'';
+  var extraRows=(afterCut||bazarEx>0)
+    ?('<div class="row"'+(bazarNotesHtml?' style="border-bottom:0;padding-bottom:2px"':'')+'><span>বাজারের এক্সট্রা খরচ হয়েছেঃ</span><b>'+bazarEx+' ৳</b></div>'
+      +bazarNotesHtml
+      +'<div class="row" style="font-weight:700"><span>মোট খরচ হয়েছেঃ</span><b>'+totSpent+' ৳</b></div>')
+    :'';
   $('#main').innerHTML=
     '<div class="card"><h2>'+dayLbl+' বাজার<small>'+dfmt(d)+' · '+wd(d)+'</small></h2>'+cutNote+(d<START_DATE?'<p class="mute">সিস্টেম '+nfmt(START_DATE)+' থেকে শুরু। এর আগে সব মিল X (0) দেখাবে।</p>':'')
     +khOffBanner(ko,d)+'<div class="cnt dk"><div class="tl tn"><div class="th"><b>রাত</b>'+SVG.n+'</div><span>'+c.n+'<i>+'+kn+'</i></span></div><div class="tl tm"><div class="th"><b>সকাল</b>'+SVG.m+'</div><span>'+c.m+'<i>+'+k+'</i></span></div><div class="tl tu"><div class="th"><b>দুপুর</b>'+SVG.u+'</div><span>'+c.u+'<i>+'+ku+'</i></span></div></div></div>'
-    +'<div class="card"><div class="byhero"><div><small>'+dayLbl+' বাজারকারী</small><b id="byname">'+(bb?esc(nm(bb,d.slice(0,7))):'তালিকায় সেট নেই')+'</b></div></div>'
+    +'<div class="card"><div class="byhero"><div><small>'+(afterCut?'আজকের বাজার করেছেন':'আজকের বাজারকারী')+'</small><b id="byname">'+(bb?esc(nm(bb,d.slice(0,7))):'তালিকায় সেট নেই')+'</b></div></div>'
     +mgrBlock
-    +'<div class="row"><span>'+dayLbl+' বাজারের বাজেটঃ</span><b>'+c.sug+' ৳</b></div><div class="row"><span>ফেরত আসবেঃ</span><b id="rt">'+retText+'</b></div>'
+    +'<div class="row"><span>আজকের বাজারের বাজেটঃ</span><b>'+c.sug+' ৳</b></div>'
+    +extraRows
+    +'<div class="row"><span>'+(afterCut?'ম্যানেজারকে ফেরত দিয়েছেনঃ':'ফেরত আসবেঃ')+'</span><b id="rt">'+retText+'</b></div>'
     +saveBtn+'<button class="btn g" onclick="saveZ(\''+d+'\',1)">'+dayLbl+' বাজারের ছবি ডাউনলোড</button></div>'
     ;
-  if(mgr)rt(c.sug);
+  if(mgr)rt(totSpent);
 }
 function rt(b){
   var el=$('#gi');if(!el)return;
   var v=el.value;
-  $('#rt').textContent=v===''?'—':(+v>=b?((+v-b)+' ৳'):('০ ৳ (বাজেটের চেয়ে '+(b-v)+' ৳ কম দেওয়া)'));
+  $('#rt').textContent=v===''?'—':(+v>=b?(rnd(+v-b)+' ৳'):('০ ৳ (মোট খরচের চেয়ে '+rnd(b-v)+' ৳ কম দেওয়া)'));
 }
 function setTodayBy(d,v){
   if(!isMgr())return;
@@ -1392,10 +1420,16 @@ function voidK(id){
   if(save())sKha();
 }
 
+function chgExType(){
+  var et=$('#cextype')?$('#cextype').value:'bazar';
+  var inp=$('#cn');
+  if(inp)inp.placeholder=et==='bazar'?'যেমন: তেল, মসলা, ডিম বা বাজারের অতিরিক্ত নোট…':'ডিটারজেন্ট, হারপিক, ভিম, পার্টি…';
+}
 function chgType(){
   var k=$('#ck').value;
   $('#cmode').style.display=k==='e'?'none':'block';
   $('#cextra').style.display=k==='e'?'block':'none';
+  if(k==='e')chgExType();
   chgMode();
 }
 function chgMode(){
@@ -1411,7 +1445,7 @@ function sChg(){
   var html='<div class="card"><h2>নতুন বিল / এক্সট্রা</h2>'
     +'<label>ধরন</label><select id="ck" onchange="chgType()"><option value="i">ইন্টারনেট বিল</option><option value="u">খালা বিল</option><option value="e">এক্সট্রা খরচ</option></select>'
     +'<div id="cmode"><label>বিতরণ পদ্ধতি</label><select id="cm" onchange="chgMode()"><option value="equal">সমান ভাগে (মোট থেকে)</option><option value="individual">প্রতি জনের আলাদা</option></select></div>'
-    +'<div id="cextra" style="display:none"><label>বিবরণ</label><input id="cn" placeholder="ডিটারজেন্ট, হারপিক, ভিম, পার্টি…"></div>'
+    +'<div id="cextra" style="display:none"><label>খরচের ধরন</label><select id="cextype" onchange="chgExType()"><option value="bazar">বাজারের এক্সট্রা খরচ</option><option value="other">অন্যান্য এক্সট্রা খরচ</option></select><label>নোট (ঐচ্ছিক)</label><input id="cn" placeholder="যেমন: তেল, মসলা, ডিম বা বাজারের অতিরিক্ত নোট…"></div>'
     +'<label>তারিখ / মাস</label>'+dInp('cd',today())+''
     +'<div id="equalSection"><label>মোট পরিমাণ (৳)</label><input id="ca" type="number" placeholder="সবাই মিলে মোট"></div>'
     +'<div id="indSection" style="display:none"><label>প্রতি জনের পরিমাণ (ফাঁকা বা ০ = বাদ)</label><div class="ind-bill-list">'+indRows+'</div></div>'
@@ -1421,7 +1455,8 @@ function sChg(){
       if(c.individual)info='প্রতি জনের আলাদা · মোট '+c.tot;
       else if(c.per!=null)info='প্রতি জন '+c.per+' · মোট '+c.tot;
       else info='সমান ভাগে · মোট '+c.tot;
-      return '<div class="card"><div class="row"><b>'+esc(glb(c))+'</b><span>'+dfmt(c.date)+'</span></div>'
+      var subTag=c.k==='e'?'<em class="chip '+(c.sub==='bazar'?'warn':'')+'">'+(c.sub==='bazar'?'বাজার':'অন্যান্য')+'</em>':'';
+      return '<div class="card"><div class="row"><b>'+esc(glb(c))+subTag+'</b><span>'+dfmt(c.date)+'</span></div>'
         +'<div class="row"><span>'+info+'</span><em class="chip '+(c.st==='added'?'ok':'')+'">'+(c.st==='added'?('অ্যাড করা হয়েছে'+(c.at?' '+dfmt(c.at):'')):'অ্যাড করা হয়নি')+'</em></div>'
         +(c.st==='added'?'<button class="btn r sm" onclick="revC(\''+c.id+'\')">ফেরত নিন (Revert)</button>'
           :'<button class="btn sm" onclick="doAdd(\''+c.id+'\')">অ্যাড করুন</button><button class="btn g sm" onclick="delC(\''+c.id+'\')">মুছুন</button>')
@@ -1434,12 +1469,16 @@ function sChg(){
 function newC(){
   var k=$('#ck').value,cd=$('#cd').value;
   var mode=k==='e'?'equal':$('#cm').value;
-  var lb=k==='i'?'ইন্টারনেট':(k==='u'?'খালা বিল':($('#cn').value||'এক্সট্রা'));
+  var exType=k==='e'&&$('#cextype')?$('#cextype').value:null;
+  var note=($('#cn').value||'').trim();
+  var lb=k==='i'?'ইন্টারনেট':(k==='u'?'খালা বিল':(exType==='bazar'?(note?'বাজারের এক্সট্রা ('+note+')':'বাজারের এক্সট্রা'):(note||'অন্যান্য এক্সট্রা')));
   if(!cd)return toast('তারিখ দিন');
   if(mode==='equal'){
     var a=+$('#ca').value;
     if(!a||a<=0)return toast('মোট পরিমাণ লিখুন');
-    D.G.push({id:uid(),k:k,lb:lb,date:cd,tot:a,st:'draft',al:{}});
+    var obj={id:uid(),k:k,lb:lb,date:cd,tot:a,st:'draft',al:{}};
+    if(exType){obj.sub=exType;if(note)obj.note=note}
+    D.G.push(obj);
     if(save()){toast('ড্রাফট তৈরি হয়েছে — "অ্যাড করুন" চাপুন');sChg()}
   }else{
     var inputs=document.querySelectorAll('.ind-amt');
@@ -1449,7 +1488,9 @@ function newC(){
       if(v>0){al[inp.dataset.bid]=v;tot+=v;cnt2++}
     });
     if(!cnt2)return toast('কমপক্ষে একজনের পরিমাণ দিন');
-    D.G.push({id:uid(),k:k,lb:lb,date:cd,al:al,tot:tot,individual:1,st:'added',at:today()});
+    var obj2={id:uid(),k:k,lb:lb,date:cd,al:al,tot:tot,individual:1,st:'added',at:today()};
+    if(exType){obj2.sub=exType;if(note)obj2.note=note}
+    D.G.push(obj2);
     if(save()){toast(cnt2+' জনের বিল যোগ হয়েছে');sChg()}
   }
 }
