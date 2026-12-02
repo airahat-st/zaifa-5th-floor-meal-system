@@ -773,7 +773,14 @@ function cnt(d){
   return {n:n,m:m,u:u,kh:D.s.kh,sug:t};
 }
 function carryOf(b,mo){return 0}
-function glb(c){return c.k==='u'?'খালা বিল':c.lb}
+function glb(c){
+  if(c.k==='u')return 'খালা বিল';
+  if(c.k==='e'&&(c.sub==='bazar'||/^বাজারের এক্সট্রা(?! খরচ)/.test(c.lb||''))){
+    var nt=c.note||(String(c.lb||'').match(/\(([^)]+)\)/)||[])[1]||'';
+    return nt?'বাজারের এক্সট্রা খরচ ('+nt+')':'বাজারের এক্সট্রা খরচ';
+  }
+  return c.lb;
+}
 function sm(b,ms,noCarry){
   var to=mend(ms)<today()?mend(ms):today(),mo=ms.slice(0,7);var ml=0,h=[];
   for(var d=ms;d<=to;d=addDay(d,1)){var x=modeOn(b,d);ml+=rate(b,d,x);if(!noCarry)h.push('<i class="m'+x+'">'+(+d.slice(8))+x+'</i>')}
@@ -1471,7 +1478,7 @@ function newC(){
   var mode=k==='e'?'equal':$('#cm').value;
   var exType=k==='e'&&$('#cextype')?$('#cextype').value:null;
   var note=($('#cn').value||'').trim();
-  var lb=k==='i'?'ইন্টারনেট':(k==='u'?'খালা বিল':(exType==='bazar'?(note?'বাজারের এক্সট্রা ('+note+')':'বাজারের এক্সট্রা'):(note||'অন্যান্য এক্সট্রা')));
+  var lb=k==='i'?'ইন্টারনেট':(k==='u'?'খালা বিল':(exType==='bazar'?(note?'বাজারের এক্সট্রা খরচ ('+note+')':'বাজারের এক্সট্রা খরচ'):(note||'অন্যান্য এক্সট্রা')));
   if(!cd)return toast('তারিখ দিন');
   if(mode==='equal'){
     var a=+$('#ca').value;
