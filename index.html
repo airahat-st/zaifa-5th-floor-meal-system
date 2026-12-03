@@ -1381,7 +1381,7 @@ function setM(id,m,el){
 
 function vMore(){
   var S=[['pay','টাকা জমা'],['chg','বিল / এক্সট্রা'],['kha','খালা পেমেন্ট'],['gst','গেস্ট মিল'],['set','মিল রেট'],['rat','ফিস্ট / স্পেশাল রেট'],['hol','ছুটি / মিল বন্ধ'],['bor','বর্ডার'],['bak','ব্যাকআপ এবং ডেটা ক্লিন']];
-  if(isSuper())S.unshift(['mgr','👑 ম্যানেজার']);
+
   $('#main').innerHTML='<div class="pills">'+S.map(function(s){return '<button class="'+(SUB===s[0]?'on':'')+'" onclick="SUB=\''+s[0]+'\';vMore()">'+s[1]+'</button>'}).join('')+'</div><div id="sub"></div>';
   if(SUB==='pay')sPay();
   else if(SUB==='chg')sChg();
@@ -1392,7 +1392,7 @@ function vMore(){
   else if(SUB==='hol')sHol();
   else if(SUB==='set')sSet();
   else if(SUB==='bak')sBak();
-  else if(SUB==='mgr')sMgr();
+
 }
 
 var mgrCache={};
@@ -1812,6 +1812,7 @@ function sBor(){
       +(b.nbz
         ?'<button class="btn g sm" style="margin:0" onclick="toggleNbz(\''+b.id+'\')">বাজারকারি করুন</button>'
         :'<button class="btn g sm" style="margin:0" onclick="toggleNbz(\''+b.id+'\')">বাজারকারি নয়</button>')
+      +(isSuper()?'<button class="btn g sm" style="margin:0" onclick="openMakeMgr(\''+b.id+'\')">👑 ম্যানেজার করুন</button>':'')
       +'<button class="btn r sm" style="margin:0" onclick="permRemoveBorder(\''+b.id+'\')">স্থায়ী ভাবে সরান</button>'
       +'</div></div>';
   }).join('');
@@ -1832,8 +1833,10 @@ function sBor(){
     +'<div class="card"><h2>সব বর্ডার <small>'+cur.length+' জন · রুম নম্বর অনুযায়ী</small></h2>'
     +'<div class="hint"><b>বাজারকারি নয়:</b> বাজার করবেন না, তার মিল চলবে না এবং এক্সট্রা খরচ কাটা হবে না; ওয়াইফাই ও খালা বিল আগের মতোই কাটা হবে। <b>স্থায়ী ভাবে সরান:</b> ভবিষ্যতে আর হিসাবে আসবেন না, পুরোনো তথ্য থেকে যাবে; নিচে "বিদায়ী বর্ডার" অংশে দেখাবে।</div>'
     +(list||'<p class="mute">কোনো বর্ডার নেই</p>')+'</div>'
-    +(left.length?'<div class="card"><h2>বিদায়ী বর্ডার <small>'+left.length+' জন · যারা চলে গেছেন</small></h2>'+leftList+'</div>':'');
+    +(left.length?'<div class="card"><h2>বিদায়ী বর্ডার <small>'+left.length+' জন · যারা চলে গেছেন</small></h2>'+leftList+'</div>':'')
+    +(isSuper()?'<div class="card"><h2>বর্তমান ম্যানেজার তালিকা</h2><div id="mgrList" class="mute">লোড হচ্ছে...</div></div>':'');
   $('#sub').innerHTML=html;
+  if(isSuper())loadMgrList();
 }
 
 function addBorder(){
@@ -1892,6 +1895,74 @@ function restoreOff(id,i){
   b.off.splice(i,1);
   if(!b.off.length)delete b.off;
   if(save()){toast('ফিরিয়ে আনা হয়েছে');sBor()}
+}
+function openMakeMgr(id){
+  if(!isSuper())return toast('শুধু সুপার অ্যাডমিন');
+  var b=D.B.find(function(x){return x.id===id});if(!b)return;
+  $('#md').innerHTML='<div class="modal" onclick="if(event.target===this)closeMd()"><div>'
+    +'<h2>ম্যানেজার তৈরি করুন <em class="chip warn">সুপার অ্যাডমিন</em></h2>'
+    +'<p class="mute" style="font-size:13px;margin:0 0 8px"><b>'+esc(nm(b))+'</b> (রুম '+b.r+')-এর জন্য ম্যানেজার অ্যাকাউন্ট সেট করুন।</p>'
+    +'<label>নাম</label><input id="mmn" value="'+esc(b.n||'')+'" placeholder="ম্যানেজারের নাম">'
+    +'<label>মোবাইল নম্বর (11 digits, starting with 01)</label>'
+    +'<input id="mmm" type="tel" inputmode="numeric" maxlength="11" value="'+esc(b.ph||'')+'" placeholder="01XXXXXXXXX" autocomplete="off">'
+    +'<label>পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>'
+    +'<div class="pw-wrap"><input id="mmp" type="password" placeholder="••••••••" autocomplete="new-password">'
+    +'<button type="button" class="pw-eye" onclick="togglePw(\'mmp\')" aria-label="পাসওয়ার্ড দেখুন"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>'
+    +'<label>ম্যানেজারের ব্যাচ (এর চেয়ে সিনিয়রদের নামে "ভাই")</label>'
+    +'<input id="mmbatch" type="number" inputmode="numeric" value="'+(b.bt!=null?esc(b.bt):'')+'" placeholder="ব্যাচ নম্বর">'
+    +'<label>কোন মাসের জন্য</label><input id="mmf" type="month" value="'+today().slice(0,7)+'">'
+    +'<div class="hint">এই ম্যানেজার <b>শুধু এই একটি মাসের জন্য</b> বৈধ থাকবেন এবং ওই মাসের ম্যানেজার হিসেবে নাম, মোবাইল ও ব্যাচ অটো সেট হবে।</div>'
+    +'<button class="btn" id="mmkbtn" onclick="doMakeMgrFromBorder()">ম্যানেজার তৈরি করুন</button>'
+    +'<button class="btn g" onclick="closeMd()">বাতিল</button>'
+    +'</div></div>';
+}
+async function doMakeMgrFromBorder(){
+  if(!isSuper())return toast('শুধু সুপার অ্যাডমিন');
+  var name=($('#mmn').value||'').trim(),mobile=($('#mmm').value||'').trim(),pass=($('#mmp').value||'');
+  var mon=($('#mmf').value||'')||null,from=mon,to=mon;
+  var batchRaw=$('#mmbatch').value,batch=(batchRaw===''||batchRaw==null)?null:+batchRaw;
+  if(!name||!mobile||!pass)return toast('সব ঘর পূরণ করুন');
+  if(batch==null||isNaN(batch)||batch<1)return toast('ম্যানেজারের ব্যাচ নম্বর দিন');
+  if(!mon)return toast('কোন মাসের জন্য তা বেছে নিন');
+  if(!isMobile(mobile))return toast('সঠিক মোবাইল নম্বর দিন (০১ দিয়ে শুরু, ১১ ডিজিট)');
+  if(pass.length<6)return toast('পাসওয়ার্ড কমপক্ষে ৬ অক্ষর');
+  var email=mobileToEmail(mobile);
+  var btn=$('#mmkbtn');if(btn){btn.disabled=true;btn.innerHTML='<span class="sp"></span>তৈরি হচ্ছে...'}
+  try{
+    var r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+encodeURIComponent(API_KEY),{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({email:email,password:pass,returnSecureToken:true})
+    });
+    var j=await r.json();
+    if(!r.ok){
+      var m=(j.error&&j.error.message)||'';
+      throw new Error(
+        m==='EMAIL_EXISTS'?'এই মোবাইল নম্বর দিয়ে ইতিমধ্যে অ্যাকাউন্ট আছে।':
+        m==='WEAK_PASSWORD'?'পাসওয়ার্ড দুর্বল (কমপক্ষে ৬ অক্ষর)।':
+        m==='INVALID_EMAIL'?'মোবাইল নম্বর সঠিক নয়।':
+        m==='OPERATION_NOT_ALLOWED'?'Firebase Console → Authentication → Sign-in method এ Email/Password চালু করুন।':
+        'অ্যাকাউন্ট তৈরি ব্যর্থ: '+m
+      );
+    }
+    var tok=await getToken();
+    if(!tok)throw new Error('সুপার অ্যাডমিন সেশন নেই — আবার লগইন করুন');
+    var url=MANAGERS_URL.replace('.json','/'+j.localId+'.json')+'?auth='+encodeURIComponent(tok);
+    var addR=await fetch(url,{
+      method:'PUT',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({mobile:mobile,email:email,name:name,role:'manager',addedBy:auth.email,addedAt:Date.now(),active:true,activeFrom:from,activeTo:to,batch:batch})
+    });
+    if(!addR.ok)throw new Error('তালিকায় যোগ করা যায়নি (DB rules চেক করুন)');
+    if(!D.s.mgrHistory||typeof D.s.mgrHistory!=='object')D.s.mgrHistory={};
+    D.s.mgrHistory[mon]={name:name,phone:mobile,batch:batch};
+    save();
+    closeMd();
+    toast('ম্যানেজার তৈরি হয়েছে: '+name+' · '+mfmt(mon));
+    if($('#mgrList'))loadMgrList();
+  }catch(e){
+    toast(e.message||'তৈরি ব্যর্থ');
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent='ম্যানেজার তৈরি করুন'}
+  }
 }
 function bringBackBorder(id){
   var b=D.B.find(function(x){return x.id===id});if(!b)return;
@@ -1982,7 +2053,7 @@ function rosHtml(){
     +'<div class="card" style="padding:12px"><div class="ros-list">'+cardsHtml+'</div></div>';
 }
 function itemNote(g){
-  var v=Object.keys(g.al||{}).map(function(k){return +g.al[k]||0}),n=v.length,tot=rnd(v.reduce(function(a,b){return a+b},0));
+  var v=Object.keys(g.al||{}).map(function(k){return +g.al[k]||0}),n=v.length,tot=g.tot!=null?rnd(g.tot):rnd(v.reduce(function(a,b){return a+b},0));
   var mn=Math.min.apply(null,v),mx=Math.max.apply(null,v);
   var how=!n?'':(mx===mn?n+' জন × '+mn+' ৳':(mx-mn<=1?n+' জন × প্রায় '+Math.round(tot/n)+' ৳':n+' জনের আলাদা আলাদা পরিমাণ'));
   return '<b>'+esc(glb(g))+'</b> — '+tot+' ৳ কাটা হয়েছে'+(how?' ('+how+')':'');
@@ -1998,7 +2069,7 @@ function sumData(mv){
     var wt=0,kt=0,xt=0;
     bs.forEach(function(g){wt+=sumAl(g)});
     ks.forEach(function(p){kt+=+p.a||0});
-    xs.forEach(function(g){xt+=sumAl(g)});
+    xs.forEach(function(g){xt+=(g.tot!=null?rnd(g.tot):sumAl(g))});
     var bt=rnd(wt+kt);
     var z=D.Z[d]||{},bb=D.B.find(function(x){return x.id===z.by});
     var fc=0,nc=0,dc=0;
