@@ -12,14 +12,16 @@
 <meta property="og:url" content="https://airahat-st.github.io/zaifa-5th-floor-meal-system/">
 <meta property="og:site_name" content="জাইফা ছাত্রাবাস ৫ম তলা">
 <meta property="og:locale" content="bn_BD">
-<meta property="og:image" content="https://airahat-st.github.io/zaifa-5th-floor-meal-system/og-preview.png">
+<meta property="og:image" content="https://airahat-st.github.io/zaifa-5th-floor-meal-system/og-preview.png?v=2">
+<meta property="og:image:secure_url" content="https://airahat-st.github.io/zaifa-5th-floor-meal-system/og-preview.png?v=2">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="জাইফা ছাত্রাবাস ৫ম তলা — মিল সিস্টেম">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="জাইফা ছাত্রাবাস ৫ম তলা — মিল সিস্টেম">
 <meta name="twitter:description" content="দৈনিক মিল, বাজারকারী, ব্যক্তিগত খরচ ও মাসিক হিসাবের লাইভ ব্যবস্থাপনা সিস্টেম।">
-<meta name="twitter:image" content="https://airahat-st.github.io/zaifa-5th-floor-meal-system/og-preview.png">
+<meta name="twitter:image" content="https://airahat-st.github.io/zaifa-5th-floor-meal-system/og-preview.png?v=2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%BD%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <title>জাইফা ছাত্রাবাস মিল সিস্টেম</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -984,12 +986,18 @@ function tblPng(t1,t2,month,head,rows,wd_,al,name,foot,fundBox){
       card(x,X,hy,TW,fbH,18);
       x.textAlign='left';x.fillStyle='#141a26';x.font=F(700,15);
       x.fillText(fundBox.title,X+16,hy+24);
-      var its=fundBox.items,gap=10,tw=(TW-32-gap*(its.length-1))/its.length,ty=hy+34,th=50;
+      var its=fundBox.items,gap=12,tw=(TW-32-gap*(its.length-1))/its.length,ty=hy+34,th=50;
       its.forEach(function(it,idx){
         var tx=X+16+idx*(tw+gap);
-        card(x,tx,ty,tw,th,14);
-        x.textAlign='left';x.fillStyle='#6a7487';x.font=F(600,13.5);x.fillText(it.l,tx+14,ty+30);
-        x.textAlign='right';x.fillStyle=it.col||'#141a26';x.font=F(800,19.5);x.fillText(it.v,tx+tw-14,ty+31);
+        tileShadow(x,tx,ty,tw,th,15,it.c2);
+        x.save();rr(x,tx,ty,tw,th,15);x.clip();
+        var g=x.createLinearGradient(tx,ty,tx+tw*.5,ty+th);g.addColorStop(0,it.c1);g.addColorStop(1,it.c2);
+        x.fillStyle=g;x.fillRect(tx,ty,tw,th);
+        var rg=x.createRadialGradient(tx+tw*.9,ty,0,tx+tw*.9,ty,tw*.65);rg.addColorStop(0,'rgba(255,255,255,.32)');rg.addColorStop(1,'rgba(255,255,255,0)');
+        x.fillStyle=rg;x.fillRect(tx,ty,tw,th);
+        x.restore();glassTile(x,tx,ty,tw,th,15);
+        x.textAlign='left';x.fillStyle='rgba(255,255,255,.92)';x.font=F(600,13.5);x.fillText(it.l,tx+14,ty+30);
+        x.textAlign='right';x.fillStyle='#fff';x.font=F(800,19.5);x.fillText(it.v,tx+tw-14,ty+31);
       });
     }
     card(x,X,y0,TW,TH,18);
@@ -1188,12 +1196,12 @@ function vExp(){
     +'</div>'
     +'<div style="display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-bottom:12px">'+olderSel+'<button class="btn sm" style="margin:0" onclick="expPng(\''+ms+'\')">সবার ছবি ডাউনলোড</button></div>'
     +'<div class="card" style="padding:13px 14px"><h2 style="font-size:15.5px;margin:0 0 8px">মিল ফান্ডের টাকার হিসাব:<small>'+mfmt(ms)+'</small></h2>'
-    +'<div class="stiles" style="margin-top:0;gap:7px">'
-    +'<div class="stile" style="padding:9px 5px"><b style="font-size:16.5px;color:var(--acc)">'+S.fund+' ৳</b><small style="font-size:10.5px">মোট উত্তোলিত টাকা</small></div>'
-    +'<div class="stile" style="padding:9px 5px"><b style="font-size:16.5px">'+S.tt+' ৳</b><small style="font-size:10.5px">মোট খরচ</small></div>'
-    +'<div class="stile" style="padding:9px 5px"><b style="font-size:16.5px;color:'+(S.rem<0?'var(--bad)':'var(--ok)')+'">'+S.rem+' ৳</b><small style="font-size:10.5px">অবশিষ্ট মোট টাকা</small></div>'
+    +'<div class="cnt dk cmp" style="margin:0">'
+    +'<div class="tl tu" style="padding:9px 9px 10px"><b style="font-size:10.5px;line-height:1.25">মোট উত্তোলিত টাকা</b><span style="font-size:clamp(15px,4.4vw,19px);margin-top:5px;letter-spacing:-.4px">'+S.fund+' ৳</span></div>'
+    +'<div class="tl tn" style="padding:9px 9px 10px"><b style="font-size:10.5px;line-height:1.25">মোট খরচ</b><span style="font-size:clamp(15px,4.4vw,19px);margin-top:5px;letter-spacing:-.4px">'+S.tt+' ৳</span></div>'
+    +'<div class="tl" style="padding:9px 9px 10px;background:'+(S.rem<0?'radial-gradient(70% 60% at 92% -5%,rgba(255,255,255,.4),transparent 62%),linear-gradient(160deg,#ff7a59,#e5484d)':'radial-gradient(70% 60% at 92% -5%,rgba(255,255,255,.4),transparent 62%),linear-gradient(160deg,#12b886,#0f9d6e)')+'"><b style="font-size:10.5px;line-height:1.25">অবশিষ্ট মোট টাকা</b><span style="font-size:clamp(15px,4.4vw,19px);margin-top:5px;letter-spacing:-.4px">'+S.rem+' ৳</span></div>'
     +'</div>'
-    +'<div style="margin-top:8px;font-size:12px;color:var(--mut);text-align:center">বিস্তারিত হিসাব দেখতে <a href="#" onclick="T=\'sum\';view();return false">মাসিক সারাংশ</a> ট্যাবে যান।</div></div>';
+    +'<div style="margin-top:9px;font-size:12px;color:var(--mut);text-align:center">বিস্তারিত হিসাব দেখতে <a href="#" onclick="T=\'sum\';view();return false">মাসিক সারাংশ</a> ট্যাবে যান।</div></div>';
   html+=expB(ms).map(function(b,i){
     var s=sm(b,ms);
     var t=function(a,dt){return a.length?a.map(function(x){return '<div class="row"><span>'+esc(x[0])+(dt?' <small class="mute">· '+cfmt(x[2])+'</small>':'')+'</span><b>'+x[1]+'</b></div>'}).join(''):'<div class="row mute">—</div>'};
@@ -1219,9 +1227,9 @@ function expPng(ms){
   });
   var S=sumData(mo);
   var fundBox={title:'মিল ফান্ডের টাকার হিসাব:',items:[
-    {l:'মোট উত্তোলিত টাকা',v:S.fund+' ৳',col:'#0a7cff'},
-    {l:'মোট খরচ',v:S.tt+' ৳',col:'#141a26'},
-    {l:'অবশিষ্ট মোট টাকা',v:S.rem+' ৳',col:S.rem<0?'#e5484d':'#0f9d6e'}
+    {l:'মোট উত্তোলিত টাকা',v:S.fund+' ৳',c1:'#4aa8ff',c2:'#2a62d9'},
+    {l:'মোট খরচ',v:S.tt+' ৳',c1:'#0b1438',c2:'#34307f'},
+    {l:'অবশিষ্ট মোট টাকা',v:S.rem+' ৳',c1:S.rem<0?'#ff7a59':'#12b886',c2:S.rem<0?'#e5484d':'#0f9d6e'}
   ]};
   tblPng('জাইফা ছাত্রাবাস ৫ম তলাঃ মিল সিস্টেম',['ব্যক্তিগত খরচ',mfmt(ms)],mo,
     ['নাম','প্রদত্ত টাকা','মিল খরচ (F/N/D)','বিল (খালার বেতন, ওয়াইফাই)','এক্সট্রা','অবশিষ্ট ব্যালেন্স'],
