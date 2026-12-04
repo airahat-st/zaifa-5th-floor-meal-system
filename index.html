@@ -968,12 +968,28 @@ function hdr(x,W,t1,t2,month){
   x.fillStyle='#fff';x.textAlign='center';x.fillText(mt,W/2,my+20);
   return 18+bh+18;
 }
-function tblPng(t1,t2,month,head,rows,wd_,al,name,foot){
+function tblPng(t1,t2,month,head,rows,wd_,al,name,foot,fundBox){
   var rh=44,W=wd_.reduce(function(a,b){return a+b},0)+40;
   var all=[head].concat(rows).concat(foot?[foot]:[]);
-  var y0=hHt(t2),TH=rh*all.length,H=y0+TH+60;
+  var fbH=fundBox?96:0,fbGap=fundBox?14:0;
+  var hy=hHt(t2),y0=hy+fbH+fbGap,TH=rh*all.length,H=y0+TH+60;
   mk(W,H,function(x){
-    bg(x,W,H);hdr(x,W,t1,t2,month);var X=20,TW=W-40;card(x,X,y0,TW,TH,18);
+    bg(x,W,H);hdr(x,W,t1,t2,month);var X=20,TW=W-40;
+    if(fundBox){
+      card(x,X,hy,TW,fbH,18);
+      x.textAlign='left';x.fillStyle='#141a26';x.font=F(700,15);
+      x.fillText(fundBox.title,X+16,hy+24);
+      var its=fundBox.items,gap=10,tw=(TW-32-gap*(its.length-1))/its.length,ty=hy+34,th=50;
+      its.forEach(function(it,idx){
+        var tx=X+16+idx*(tw+gap);
+        x.save();rr(x,tx,ty,tw,th,13);
+        var g=x.createLinearGradient(tx,ty,tx+tw,ty+th);g.addColorStop(0,it.c1);g.addColorStop(1,it.c2);
+        x.fillStyle=g;x.fill();x.restore();
+        x.textAlign='left';x.fillStyle='rgba(255,255,255,.92)';x.font=F(600,13.5);x.fillText(it.l,tx+14,ty+30);
+        x.textAlign='right';x.fillStyle='#fff';x.font=F(800,19);x.fillText(it.v,tx+tw-14,ty+31);
+      });
+    }
+    card(x,X,y0,TW,TH,18);
     x.save();rr(x,X,y0,TW,TH,18);x.clip();
     all.forEach(function(r,j){
       var y=y0+j*rh,hd=j===0,ft=foot&&j===all.length-1;
@@ -1162,11 +1178,18 @@ function vExp(){
   var olderSel=EXPP
     ?'<select id="expmo" onchange="EXPM=this.value;vExp()" style="flex:1">'+oldMs.map(function(m,idx){return '<option value="'+m+'"'+(m===EXPM?' selected':'')+'>'+mfmt(m+'-01')+(idx===0?' (গত মাস)':'')+'</option>'}).join('')+'</select>'
     :'';
+  var S=sumData(mv);
   var html='<div class="pills" style="margin-bottom:10px">'
     +'<button class="'+(EXPP?'':'on')+'" style="flex:1" onclick="EXPP=0;vExp()">এই মাস · '+mfmt(cm+'-01')+'</button>'
     +'<button class="'+(EXPP?'on':'')+'" style="flex:1" onclick="EXPP=1;vExp()">আগের মাসগুলো</button>'
     +'</div>'
-    +'<div style="display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-bottom:12px">'+olderSel+'<button class="btn sm" style="margin:0" onclick="expPng(\''+ms+'\')">সবার ছবি ডাউনলোড</button></div>';
+    +'<div style="display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-bottom:12px">'+olderSel+'<button class="btn sm" style="margin:0" onclick="expPng(\''+ms+'\')">সবার ছবি ডাউনলোড</button></div>'
+    +'<div class="card" style="padding:13px 14px"><h2 style="font-size:15.5px;margin:0 0 8px">মিল ফান্ডের টাকার হিসাব:<small>'+mfmt(ms)+'</small></h2>'
+    +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px">'
+    +'<div style="padding:8px 8px;border-radius:14px;color:#fff;background:linear-gradient(160deg,#4aa8ff,#2a62d9);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 5px 12px rgba(42,98,217,.22)"><div style="font-size:10px;font-weight:600;line-height:1.25;opacity:.92">মোট উত্তোলিত টাকা</div><div style="font-size:16.5px;font-weight:800;letter-spacing:-.4px;margin-top:3px;line-height:1.15">'+S.fund+' ৳</div></div>'
+    +'<div style="padding:8px 8px;border-radius:14px;color:#fff;background:linear-gradient(160deg,#6366f1,#4f46e5);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 5px 12px rgba(79,70,229,.22)"><div style="font-size:10px;font-weight:600;line-height:1.25;opacity:.92">মোট খরচ</div><div style="font-size:16.5px;font-weight:800;letter-spacing:-.4px;margin-top:3px;line-height:1.15">'+S.tt+' ৳</div></div>'
+    +'<div style="padding:8px 8px;border-radius:14px;color:#fff;background:'+(S.rem<0?'linear-gradient(160deg,#ff7a59,#e5484d)':'linear-gradient(160deg,#12b886,#0f9d6e)')+';box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 5px 12px rgba(15,157,110,.22)"><div style="font-size:10px;font-weight:600;line-height:1.25;opacity:.92">অবশিষ্ট মোট টাকা</div><div style="font-size:16.5px;font-weight:800;letter-spacing:-.4px;margin-top:3px;line-height:1.15">'+S.rem+' ৳</div></div>'
+    +'</div></div>';
   html+=expB(ms).map(function(b,i){
     var s=sm(b,ms);
     var t=function(a,dt){return a.length?a.map(function(x){return '<div class="row"><span>'+esc(x[0])+(dt?' <small class="mute">· '+cfmt(x[2])+'</small>':'')+'</span><b>'+x[1]+'</b></div>'}).join(''):'<div class="row mute">—</div>'};
@@ -1190,9 +1213,15 @@ function expPng(ms){
     var arr=[s.pay,s.ml,bs,es,s.bal];arr.forEach(function(v,i){T0[i]=rnd(T0[i]+v)});
     return [(idx+1)+'. '+nm(b,mo),s.pay,s.ml+' ('+mc(b,ms)+')',bs,es,s.bal];
   });
+  var S=sumData(mo);
+  var fundBox={title:'মিল ফান্ডের টাকার হিসাব:',items:[
+    {l:'মোট উত্তোলিত টাকা',v:S.fund+' ৳',c1:'#4aa8ff',c2:'#2a62d9'},
+    {l:'মোট খরচ',v:S.tt+' ৳',c1:'#6366f1',c2:'#4f46e5'},
+    {l:'অবশিষ্ট মোট টাকা',v:S.rem+' ৳',c1:S.rem<0?'#ff7a59':'#12b886',c2:S.rem<0?'#e5484d':'#0f9d6e'}
+  ]};
   tblPng('জাইফা ছাত্রাবাস ৫ম তলাঃ মিল সিস্টেম',['ব্যক্তিগত খরচ',mfmt(ms)],mo,
     ['নাম','প্রদত্ত টাকা','মিল খরচ (F/N/D)','বিল (খালার বেতন, ওয়াইফাই)','এক্সট্রা','অবশিষ্ট ব্যালেন্স'],
-    rows,[175,110,230,230,80,160],['l','r','r','r','r','r'],'expense-'+mo+'.png',['মোট'].concat(T0));
+    rows,[175,110,230,230,80,160],['l','r','r','r','r','r'],'expense-'+mo+'.png',['মোট'].concat(T0),fundBox);
 }
 
 function mealPng(d){
