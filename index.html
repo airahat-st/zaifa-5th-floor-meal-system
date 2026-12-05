@@ -32,16 +32,16 @@
 :root{--ink:#141a26;--mut:#6a7487;--ok:#0f9d6e;--bad:#e5484d;--acc:#0a7cff;--acc2:#5b6cff;--glass:rgba(255,255,255,.52);--line:rgba(255,255,255,.72);--hair:rgba(20,26,38,.08);--sh:0 10px 34px rgba(58,70,140,.12),0 1px 3px rgba(58,70,140,.06);--spec:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:#e9eeff}
-body{margin:0;font-family:'Inter','Hind Siliguri',system-ui,sans-serif;color:var(--ink);min-height:100vh;padding:22px 14px 132px;position:relative;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body{margin:0;font-family:'Inter','Hind Siliguri',system-ui,sans-serif;color:var(--ink);min-height:100vh;padding:12px 14px 132px;position:relative;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 body::before{content:'';position:fixed;inset:-25%;z-index:-1;pointer-events:none;background:radial-gradient(38% 30% at 18% 14%,rgba(88,166,255,.75),transparent 70%),radial-gradient(34% 30% at 86% 22%,rgba(176,132,255,.62),transparent 70%),radial-gradient(40% 34% at 78% 80%,rgba(255,142,184,.58),transparent 70%),radial-gradient(36% 30% at 14% 84%,rgba(96,226,196,.5),transparent 70%),radial-gradient(30% 24% at 50% 50%,rgba(255,214,150,.35),transparent 70%),#eaf0ff;animation:drift 26s ease-in-out infinite alternate}
 @keyframes drift{from{transform:translate3d(-2%,-1%,0) scale(1)}to{transform:translate3d(2%,2%,0) scale(1.08)}}
 @keyframes rise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
 #main>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
-h1{margin:4px auto 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;line-height:1.15}
-h1 .t1{font:800 25px 'Hind Siliguri',sans-serif;letter-spacing:-.4px;background:linear-gradient(135deg,#0b1d4d 0%,#1f6feb 55%,#7a5cff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px rgba(31,111,235,.18))}
-h1 .t2{font:700 20px 'Hind Siliguri',sans-serif;letter-spacing:.6px;color:#fff;padding:7px 24px;border-radius:99px;background:linear-gradient(135deg,#1f6feb,#7a5cff);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),0 8px 20px rgba(91,108,255,.38)}
-.topbars{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
-.sync,.mgrpill{display:inline-flex;align-items:center;gap:6px;font:600 11.5px 'Inter','Hind Siliguri',sans-serif;color:var(--mut);background:rgba(255,255,255,.68);border:1px solid rgba(255,255,255,.9);padding:4px 12px;border-radius:99px;box-shadow:0 2px 8px rgba(40,60,140,.08)}
+h1{margin:0 auto 12px;text-align:center;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px 8px;line-height:1.15}
+h1 .t1{font:800 20px 'Hind Siliguri',sans-serif;letter-spacing:-.3px;background:linear-gradient(135deg,#0b1d4d 0%,#1f6feb 55%,#7a5cff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px rgba(31,111,235,.18))}
+h1 .t2{font:700 13.5px 'Hind Siliguri',sans-serif;letter-spacing:.4px;color:#fff;padding:3px 12px;border-radius:99px;background:linear-gradient(135deg,#1f6feb,#7a5cff);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 5px 14px rgba(91,108,255,.32)}
+.topbars{width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:1px}
+.sync,.mgrpill{display:inline-flex;align-items:center;gap:5px;font:600 11px 'Inter','Hind Siliguri',sans-serif;color:var(--mut);background:rgba(255,255,255,.68);border:1px solid rgba(255,255,255,.9);padding:3px 10px;border-radius:99px;box-shadow:0 2px 8px rgba(40,60,140,.08)}
 .sync i{width:7px;height:7px;border-radius:50%;background:#f59e0b;display:inline-block}
 .sync.ok i{background:var(--ok)}.sync.err i{background:var(--bad)}
 .mgrpill{cursor:pointer;color:var(--acc)}.mgrpill.on{color:var(--ok);background:rgba(214,246,232,.85)}
@@ -1247,10 +1247,10 @@ function mealPng(d){
   if(hl)L2.push('🏖️ মেস ছুটি'+(hl.n?' · '+hl.n:''));
   else if(ko)L2.push('🏖️ খালার ছুটি ('+(ko.m==='F'?'পূর্ণ দিন':(ko.m==='N'?'রাত বন্ধ':'দুপুর বন্ধ'))+')'+(ko.n?' · '+ko.n:''));
   else if(smd)L2.push('⭐ স্পেশাল মিল রেট ('+(smd==='D'?'শুধু দুপুর':'শুধু রাত')+')');
-  var W=794,pad=20,gap=14,colW=(W-pad*2-gap)/2,y0=hHt(L2),dh=100,mtH=84,rh=42,hdh=38;
+  var W=794,pad=20,gap=14,colW=(W-pad*2-gap)/2,y0=hHt(L2),dh=100,mtH=84,fbH=94,rh=42,hdh=38;
   var half=Math.ceil(list.length/2),cols=[list.slice(0,half),list.slice(half)];
   var colH=function(items){return hdh+items.reduce(function(a,b){return a+rh+guestMealsOn(d,b.id).length*22},0)};
-  var TH=Math.max(colH(cols[0]),colH(cols[1])),nh=44,H=y0+dh+12+mtH+14+TH+14+nh+46;
+  var TH=Math.max(colH(cols[0]),colH(cols[1])),nh=44,H=y0+dh+12+mtH+12+fbH+14+TH+14+nh+46;
   mk(W,H,function(x){
     bg(x,W,H);hdr(x,W,'জাইফা ছাত্রাবাস ৫ম তলাঃ মিল সিস্টেম',L2,mo);
     var X=pad,CW=W-pad*2,y=y0;
@@ -1307,7 +1307,29 @@ function mealPng(d){
       rr(x,px,py,pw,25,12.5);x.fillStyle='rgba(255,255,255,.96)';x.fill();
       x.fillStyle='#0b9b6c';x.font=F(800,17);x.fillText(p,px+8,py+18.5);
     });
-    y+=mtH+14;
+    y+=mtH+12;
+    var Sf=sumData(mo);
+    card(x,X,y,CW,fbH,18);
+    x.textAlign='left';x.fillStyle='#141a26';x.font=F(700,15);
+    x.fillText('মিল ফান্ডের টাকার হিসাব: ('+mfmt(mo+'-01')+')',X+16,y+24);
+    var fIts=[
+      {l:'মোট উত্তোলিত টাকা',v:Sf.fund+' ৳',c1:'#4aa8ff',c2:'#2a62d9'},
+      {l:'মোট খরচ',v:Sf.tt+' ৳',c1:'#0b1438',c2:'#34307f'},
+      {l:'অবশিষ্ট মোট টাকা',v:Sf.rem+' ৳',c1:Sf.rem<0?'#ff7a59':'#12b886',c2:Sf.rem<0?'#e5484d':'#0f9d6e'}
+    ],fg=10,ftw=(CW-32-fg*2)/3,fty=y+34,fth=48;
+    fIts.forEach(function(it,idx){
+      var ftx=X+16+idx*(ftw+fg);
+      tileShadow(x,ftx,fty,ftw,fth,14,it.c2);
+      x.save();rr(x,ftx,fty,ftw,fth,14);x.clip();
+      var g=x.createLinearGradient(ftx,fty,ftx+ftw*.5,fty+fth);g.addColorStop(0,it.c1);g.addColorStop(1,it.c2);
+      x.fillStyle=g;x.fillRect(ftx,fty,ftw,fth);
+      var rg=x.createRadialGradient(ftx+ftw*.9,fty,0,ftx+ftw*.9,fty,ftw*.65);rg.addColorStop(0,'rgba(255,255,255,.32)');rg.addColorStop(1,'rgba(255,255,255,0)');
+      x.fillStyle=rg;x.fillRect(ftx,fty,ftw,fth);
+      x.restore();glassTile(x,ftx,fty,ftw,fth,14);
+      x.textAlign='left';x.fillStyle='rgba(255,255,255,.92)';x.font=F(600,12.5);x.fillText(it.l,ftx+12,fty+29);
+      x.textAlign='right';x.fillStyle='#fff';x.font=F(800,18);x.fillText(it.v,ftx+ftw-12,fty+30);
+    });
+    y+=fbH+14;
     var drawCol=function(x0,items,offset){
       var cth=colH(items);
       card(x,x0,y,colW,cth,18);
@@ -1359,6 +1381,16 @@ function mealPng(d){
     ftr(x,W,H-18);
   },'meal-'+d+'.png');
 }
+function fundCardHtml(mv){
+  var S=sumData(mv),ms=mv+'-01';
+  return '<div class="card" style="padding:13px 14px"><h2 style="font-size:15.5px;margin:0 0 8px">মিল ফান্ডের টাকার হিসাব:<small>'+mfmt(ms)+'</small></h2>'
+    +'<div class="cnt dk cmp" style="margin:0">'
+    +'<div class="tl tu" style="padding:9px 9px 10px"><b style="font-size:10.5px;line-height:1.25">মোট উত্তোলিত টাকা</b><span style="font-size:clamp(15px,4.4vw,19px);margin-top:5px;letter-spacing:-.4px">'+S.fund+' ৳</span></div>'
+    +'<div class="tl tn" style="padding:9px 9px 10px"><b style="font-size:10.5px;line-height:1.25">মোট খরচ</b><span style="font-size:clamp(15px,4.4vw,19px);margin-top:5px;letter-spacing:-.4px">'+S.tt+' ৳</span></div>'
+    +'<div class="tl" style="padding:9px 9px 10px;background:'+(S.rem<0?'radial-gradient(70% 60% at 92% -5%,rgba(255,255,255,.4),transparent 62%),linear-gradient(160deg,#ff7a59,#e5484d)':'radial-gradient(70% 60% at 92% -5%,rgba(255,255,255,.4),transparent 62%),linear-gradient(160deg,#12b886,#0f9d6e)')+'"><b style="font-size:10.5px;line-height:1.25">অবশিষ্ট মোট টাকা</b><span style="font-size:clamp(15px,4.4vw,19px);margin-top:5px;letter-spacing:-.4px">'+S.rem+' ৳</span></div>'
+    +'</div>'
+    +'<div style="margin-top:9px;font-size:12px;color:var(--mut);text-align:center">বিস্তারিত হিসাব দেখতে <a href="#" onclick="T=\'sum\';view();return false">মাসিক সারাংশ</a> ট্যাবে যান।</div></div>';
+}
 function mealTilesHtml(d,c){
   var ko=khOffOn(d),smd=specModeOn(d),k=c.kh;
   var offN=(ko&&(ko.m==='N'||ko.m==='F'))||smd==='D',offD=(ko&&(ko.m==='D'||ko.m==='F'))||smd==='N';
@@ -1371,7 +1403,7 @@ function mealTilesHtml(d,c){
 }
 function vMealView(){
   var def=today()<START_DATE?START_DATE:today();
-  $('#main').innerHTML='<div class="card"><h2>মিলের হিসাব</h2><p class="mute" style="margin:0;font-size:13px">কোন বর্ডারের কোন দিন কী মিল চলছে তা এখানে দেখা যাবে। F=পূর্ণ, N=রাত+সকাল, D=দুপুর+সকাল, X=বন্ধ</p>'
+  $('#main').innerHTML='<div id="vfund"></div><div class="card"><h2>মিলের হিসাব</h2><p class="mute" style="margin:0;font-size:13px">কোন বর্ডারের কোন দিন কী মিল চলছে তা এখানে দেখা যাবে। F=পূর্ণ, N=রাত+সকাল, D=দুপুর+সকাল, X=বন্ধ</p>'
     +'<div style="margin-top:10px;padding:9px 12px;border-radius:14px;background:rgba(255,236,196,.95);border:1px solid rgba(255,214,150,.95);color:#9a5f00;font-size:13px;font-weight:600;line-height:1.5">মিল পরিবর্তন করতে মিল ম্যানেজার এর সাথে যোগাযোগ করুন।</div>'
     +'<button class="btn g" onclick="mealPng(document.getElementById(\'vdt\').value)">মিলের হিসাবের ছবি ডাউনলোড</button>'
     +'<label>তারিখ</label>'+dInp('vdt',def,START_DATE,'drawMV()')+'<div class="row" id="vbgt" style="margin-top:10px"></div><div id="vtiles"></div><div id="vml"></div></div>';
@@ -1383,6 +1415,7 @@ function drawMV(){
   var c=cnt(d),M={F:'F · ফুল',N:'N · শুধু রাত',D:'D · শুধু দুপুর',X:'X · বন্ধ'},CL={F:'mf',N:'mn',D:'md',X:'mx'};
   $('#vbgt').innerHTML='<span><b>'+dfmt(d)+'</b> · '+wd(d)+'</span><b style="font-size:20px">'+c.sug+' ৳</b>';
   $('#vtiles').innerHTML=mealTilesHtml(d,c);
+  var vf=$('#vfund');if(vf)vf.innerHTML=fundCardHtml(d.slice(0,7));
   var vko=khOffOn(d);
   $('#vml').innerHTML=khOffBanner(vko,d)+curB().filter(function(b){return !b.nbz}).map(function(b,i){
     var m=modeOn(b,d),gms=guestMealsOn(d,b.id);
@@ -1397,7 +1430,7 @@ function vMeal(){
   if(!isMgr())return vMealView();
   var def=minD();
   var cutDisplay=fmt12(D.s.cut||'17:00');
-  $('#main').innerHTML='<div class="card"><h2>মিলের হিসাব</h2><p class="mute" style="margin:0;font-size:13px">যা সেট করবেন তা বদলানো পর্যন্ত চলবে। '+cutDisplay+' এর পর যা-ই বদলান, পরের দিন থেকে কার্যকর হবে। F=পূর্ণ, N=রাত+সকাল, D=দুপুর+সকাল, X=বন্ধ</p>'
+  $('#main').innerHTML='<div id="mfund"></div><div class="card"><h2>মিলের হিসাব</h2><p class="mute" style="margin:0;font-size:13px">যা সেট করবেন তা বদলানো পর্যন্ত চলবে। '+cutDisplay+' এর পর যা-ই বদলান, পরের দিন থেকে কার্যকর হবে। F=পূর্ণ, N=রাত+সকাল, D=দুপুর+সকাল, X=বন্ধ</p>'
     +'<button class="btn g" onclick="mealPng(effD())">মিলের হিসাবের ছবি ডাউনলোড</button>'
     +'<label>কোন রাত থেকে কার্যকর</label>'+dInp('mdt',def,def,'drawM()')+'<div class="row" id="bgt" style="margin-top:10px"></div><div id="mtiles"></div><div id="ml"></div></div>';
   drawM();
@@ -1406,6 +1439,7 @@ function bgt(){
   var d=$('#mdt').value,c=cnt(d);
   $('#bgt').innerHTML='<span><b>'+dfmt(d)+'</b> · '+wd(d)+'</span><b style="font-size:20px">'+c.sug+' ৳</b>';
   var mt=$('#mtiles');if(mt)mt.innerHTML=mealTilesHtml(d,c);
+  var mf=$('#mfund');if(mf)mf.innerHTML=fundCardHtml(d.slice(0,7));
 }
 function effD(){var d=$('#mdt').value;if(!d||d<minD()){d=minD();$('#mdt').value=d;dpSync($('#mdt'))}return d}
 function drawM(){
