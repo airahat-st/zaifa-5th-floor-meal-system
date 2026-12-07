@@ -1817,7 +1817,7 @@ function newC(){
   if(mode==='equal'){
     var a=+$('#ca').value;
     if(!a||a<=0)return toast('মোট পরিমাণ লিখুন');
-    var L2=act(cd).filter(function(b){return k==='e'?!b.nbz:true});
+    var L2=act(cd);
     if(!L2.length)return toast('কোনো বর্ডার নেই');
     var al={};
     if(k==='e'){var eq=rnd(a/L2.length);L2.forEach(function(b){al[b.id]=eq})}
@@ -1846,7 +1846,7 @@ function newC(){
 function doAdd(id){
   var c=D.G.find(function(x){return x.id===id});if(!c)return;
   if(!c.individual){
-    var L2=act(c.date).filter(function(b){return c.k==='e'?!b.nbz:true});
+    var L2=act(c.date);
     if(!L2.length)return toast('কোনো বর্ডার নেই');
     c.al={};
     if(c.per!=null){L2.forEach(function(b){c.al[b.id]=c.per})}
@@ -1913,7 +1913,7 @@ function sBor(){
     +'<label>মোবাইল নম্বর (11 digits, starting with 01)</label><input id="bph" type="tel" inputmode="numeric" maxlength="11" placeholder="01XXXXXXXXX">'
     +'<button class="btn" onclick="addBorder()">যোগ করুন</button></div>'
     +'<div class="card"><h2>সব বর্ডার <small>'+cur.length+' জন · রুম নম্বর অনুযায়ী</small></h2>'
-    +'<div class="hint"><b>বাজারকারি নয়:</b> বাজার করবেন না, তার মিল চলবে না এবং এক্সট্রা খরচ কাটা হবে না; ওয়াইফাই ও খালা বিল আগের মতোই কাটা হবে। <b>স্থায়ী ভাবে সরান:</b> ভবিষ্যতে আর হিসাবে আসবেন না, পুরোনো তথ্য থেকে যাবে; নিচে "বিদায়ী বর্ডার" অংশে দেখাবে।</div>'
+    +'<div class="hint"><b>বাজারকারি নয়:</b> বাজার করবেন না এবং তার মিল চলবে না; তবে এক্সট্রা খরচ, ওয়াইফাই ও খালা বিল আগের মতোই কাটা হবে। <b>স্থায়ী ভাবে সরান:</b> ভবিষ্যতে আর হিসাবে আসবেন না, পুরোনো তথ্য থেকে যাবে; নিচে "বিদায়ী বর্ডার" অংশে দেখাবে।</div>'
     +(list||'<p class="mute">কোনো বর্ডার নেই</p>')+'</div>'
     +(left.length?'<div class="card"><h2>বিদায়ী বর্ডার <small>'+left.length+' জন · যারা চলে গেছেন</small></h2>'+leftList+'</div>':'')
     +(isSuper()?'<div class="card"><h2>বর্তমান ম্যানেজার তালিকা</h2><div id="mgrList" class="mute">লোড হচ্ছে...</div></div>':'');
@@ -1957,7 +1957,7 @@ function savePh(id){
 function toggleNbz(id){
   var b=D.B.find(function(x){return x.id===id});if(!b)return;
   if(!b.nbz){
-    if(!confirm(nm(b)+' কে "বাজারকারি নয়" করবেন? তার মিল বন্ধ হবে, এক্সট্রা খরচ কাটা হবে না এবং বাজারকারির তালিকা থেকে নাম সরে যাবে। ওয়াইফাই ও খালা বিল আগের মতোই কাটা হবে।'))return;
+    if(!confirm(nm(b)+' কে "বাজারকারি নয়" করবেন? তার মিল বন্ধ হবে এবং বাজারকারির তালিকা থেকে নাম সরে যাবে। তবে এক্সট্রা খরচ, ওয়াইফাই ও খালা বিল আগের মতোই কাটা হবে।'))return;
     b.nbz=1;
     var td=today();
     Object.keys(D.Z).forEach(function(d){
