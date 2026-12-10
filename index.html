@@ -951,7 +951,31 @@ function bg(x,W,H){
   var rds=[[.1,.05,280,'rgba(91,140,255,.24)'],[.95,.3,260,'rgba(176,132,255,.2)'],[.85,.95,300,'rgba(255,142,184,.2)'],[.05,.9,260,'rgba(96,226,196,.18)']];
   rds.forEach(function(a){var rg=x.createRadialGradient(W*a[0],H*a[1],0,W*a[0],H*a[1],a[2]);rg.addColorStop(0,a[3]);rg.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=rg;x.fillRect(0,0,W,H)});
 }
-function ftr(x,W,y){x.textAlign='center';x.font=F(500,12);x.fillStyle='#8a94a6';x.fillText('জাইফা ছাত্রাবাস · Image Created On: '+imgStamp(),W/2,y)}
+function ftr(x,W,y){
+  var p1='Meal System Website created by ',p2='Md. Arafat Islam Rahat',p3=' (Marketing 18th Batch)';
+  var fs=12,maxW=W-56,w1,w2,w3,tot;
+  var measure=function(){
+    x.font=F(600,fs);w1=x.measureText(p1).width;
+    x.font=F(800,fs);w2=x.measureText(p2).width;
+    x.font=F(600,fs);w3=x.measureText(p3).width;
+    tot=w1+w2+w3;
+  };
+  measure();
+  while(tot>maxW&&fs>9.5){fs-=0.5;measure()}
+  var pw=tot+28,ph=26,px=(W-pw)/2,py=y-17;
+  x.save();
+  x.shadowColor='rgba(31,111,235,.14)';x.shadowBlur=10;x.shadowOffsetY=3;
+  rr(x,px,py,pw,ph,13);
+  var g=x.createLinearGradient(px,py,px+pw,py+ph);g.addColorStop(0,'#eef4ff');g.addColorStop(1,'#f3efff');
+  x.fillStyle=g;x.fill();
+  x.restore();
+  x.save();rr(x,px,py,pw,ph,13);x.strokeStyle='rgba(31,111,235,.34)';x.lineWidth=1;x.stroke();x.restore();
+  var sx=px+14,ty=py+17;
+  x.textAlign='left';
+  x.font=F(600,fs);x.fillStyle='#334155';x.fillText(p1,sx,ty);
+  x.font=F(800,fs);x.fillStyle='#1d4ed8';x.fillText(p2,sx+w1,ty);
+  x.font=F(600,fs);x.fillStyle='#475569';x.fillText(p3,sx+w1+w2,ty);
+}
 function imgStamp(){
   var n=new Date(),p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dhaka',hour:'numeric',minute:'2-digit',hour12:true,day:'2-digit',month:'long',year:'numeric'}).formatToParts(n),o={};
   p.forEach(function(q){o[q.type]=q.value});
@@ -1267,7 +1291,7 @@ function indExpPng(bid,ms){
   if(s.ex.length)exRows.push({l:'মোট এক্সট্রা খরচ',r:es+' ৳',bold:1,col:'#1d3a8a'});
   secs.push({t:'এক্সট্রা খরচ',rows:exRows});
   var W=640,pad=20,CW=W-pad*2,L2=['ব্যক্তিগত খরচের হিসাব',mfmt(ms)],y0=hHt(L2);
-  var heroH=208,rowH=30,secH=34;
+  var heroH=294,rowH=30,secH=34;
   var detH=16+secs.reduce(function(a,sc){return a+secH+sc.rows.length*rowH+8},0);
   var perRow=8,histRows=Math.max(1,Math.ceil(days.length/perRow)),histH=64+histRows*34+10;
   var H=y0+heroH+14+detH+14+histH+52;
@@ -1303,14 +1327,8 @@ function indExpPng(bid,ms){
     x.fillText(mo!==curM()?'গত মাসের সংরক্ষিত অবশিষ্ট (Saved balance)':'Available balance',bx+16,by+50);
     x.textAlign='right';x.fillStyle='#fff';x.font=F(800,28);
     x.fillText(s.bal+' ৳',bx+bw-16,by+44);
-    var gap=10,tw=(bw-gap*2)/3,ty=by+bh+12,th=60;
-    var stats=[
-      {l:'মোট জমা',v:s.pay+' ৳',c1:'#4aa8ff',c2:'#2a62d9'},
-      {l:'মোট খরচ',v:totCost+' ৳',c1:'#0b1438',c2:'#34307f'},
-      {l:'মিল খরচ',v:s.ml+' ৳',c1:'#6366f1',c2:'#4338ca'}
-    ];
-    stats.forEach(function(st,idx){
-      var tx=bx+idx*(tw+gap);
+    var gap=10,th=68,ty1=by+bh+12,ty2=ty1+th+10;
+    var drawTile=function(tx,ty,tw,st,vfs){
       tileShadow(x,tx,ty,tw,th,14,st.c2);
       x.save();rr(x,tx,ty,tw,th,14);x.clip();
       var sg=x.createLinearGradient(tx,ty,tx+tw*.5,ty+th);sg.addColorStop(0,st.c1);sg.addColorStop(1,st.c2);
@@ -1318,9 +1336,25 @@ function indExpPng(bid,ms){
       var srg=x.createRadialGradient(tx+tw*.9,ty,0,tx+tw*.9,ty,tw*.65);srg.addColorStop(0,'rgba(255,255,255,.3)');srg.addColorStop(1,'rgba(255,255,255,0)');
       x.fillStyle=srg;x.fillRect(tx,ty,tw,th);
       x.restore();glassTile(x,tx,ty,tw,th,14);
-      x.textAlign='left';x.fillStyle='rgba(255,255,255,.88)';x.font=F(600,12);x.fillText(st.l,tx+12,ty+22);
-      x.fillStyle='#fff';x.font=F(800,18);x.fillText(st.v,tx+12,ty+46);
-    });
+      x.textAlign='left';x.fillStyle='rgba(255,255,255,.9)';x.font=F(600,11.5);x.fillText(st.l,tx+12,ty+19);
+      x.fillStyle='#fff';x.font=F(800,vfs);x.fillText(st.v,tx+12,ty+43);
+      if(st.s){
+        var sfs=10.5;x.font=F(500,sfs);
+        while(x.measureText(st.s).width>tw-22&&sfs>8.5){sfs-=0.5;x.font=F(500,sfs)}
+        x.fillStyle='rgba(255,255,255,.82)';x.fillText(st.s,tx+12,ty+59);
+      }
+    };
+    var tw1=(bw-gap)/2;
+    [
+      {l:'মোট জমা',v:s.pay+' ৳',s:s.pays.length+' বার জমা',c1:'#4aa8ff',c2:'#2a62d9'},
+      {l:'মোট খরচ',v:totCost+' ৳',s:'মিল + বিল + এক্সট্রা',c1:'#0b1438',c2:'#34307f'}
+    ].forEach(function(st,idx){drawTile(bx+idx*(tw1+gap),ty1,tw1,st,20)});
+    var tw2=(bw-gap*2)/3;
+    [
+      {l:'মিল খরচ',v:s.ml+' ৳',s:mc(b,ms),c1:'#6366f1',c2:'#4338ca'},
+      {l:'মোট বিল',v:bs+' ৳',s:'খালা '+kh+' + ওয়াইফাই '+wf,c1:'#0ea5e9',c2:'#0369a1'},
+      {l:'মোট এক্সট্রা খরচ',v:es+' ৳',s:s.ex.length+' টি খরচ',c1:'#f59e0b',c2:'#d97706'}
+    ].forEach(function(st,idx){drawTile(bx+idx*(tw2+gap),ty2,tw2,st,18.5)});
     y+=heroH+14;
     card(x,pad,y,CW,detH,20);
     var cy=y+12;
