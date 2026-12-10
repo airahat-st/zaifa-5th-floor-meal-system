@@ -953,37 +953,34 @@ function bg(x,W,H){
 }
 function ftr(x,W,y){
   var segs=[
-    {t:'✦ ',w:700,c:'#93c5fd'},
-    {t:'Zaifa Meal System',w:700,c:'#e0e7ff'},
-    {t:' ~ Designed & built by: ',w:500,c:'rgba(255,255,255,.84)'},
-    {t:'Md. Arafat Islam Rahat',w:800,c:'#fef08a'},
-    {t:' (Marketing - 18th Batch)',w:600,c:'#dbeafe'}
+    {t:'Zaifa Meal System',w:700,c:'#1e293b'},
+    {t:'  ·  Designed & built by: ',w:500,c:'#64748b'},
+    {t:'Md. Arafat Islam Rahat',w:800,c:'#1d4ed8'},
+    {t:' (Marketing - 18th Batch)',w:600,c:'#475569'}
   ];
-  var fs=12,maxW=W-54,tot=0;
+  var pad=20,pw=W-pad*2,ph=30,px=pad,py=y-20;
+  var fs=12.5,maxW=pw-32,tot=0;
   var measure=function(){
     tot=0;
     segs.forEach(function(s){x.font=F(s.w,fs);s.wd=x.measureText(s.t).width;tot+=s.wd});
   };
   measure();
   while(tot>maxW&&fs>9){fs-=0.5;measure()}
-  var pw=tot+32,ph=30,px=(W-pw)/2,py=y-20;
   x.save();
-  x.shadowColor='rgba(37,99,235,.34)';x.shadowBlur=16;x.shadowOffsetY=5;
-  rr(x,px,py,pw,ph,15);
-  var g=x.createLinearGradient(px,py,px+pw,py+ph);
-  g.addColorStop(0,'#0f1f5c');g.addColorStop(.52,'#1d4ed8');g.addColorStop(1,'#6d28d9');
+  x.shadowColor='rgba(40,60,140,.11)';x.shadowBlur=14;x.shadowOffsetY=4;
+  rr(x,px,py,pw,ph,12);
+  var g=x.createLinearGradient(px,py,px,py+ph);
+  g.addColorStop(0,'rgba(255,255,255,.94)');g.addColorStop(1,'rgba(244,248,255,.88)');
   x.fillStyle=g;x.fill();
   x.restore();
-  x.save();rr(x,px,py,pw,ph,15);x.clip();
-  var gloss=x.createLinearGradient(px,py,px,py+ph*.55);
-  gloss.addColorStop(0,'rgba(255,255,255,.34)');gloss.addColorStop(1,'rgba(255,255,255,.02)');
-  x.fillStyle=gloss;x.fillRect(px,py,pw,ph*.55);
-  var orb=x.createRadialGradient(px+pw*.88,py+ph*.2,0,px+pw*.88,py+ph*.2,ph*2.2);
-  orb.addColorStop(0,'rgba(196,181,253,.34)');orb.addColorStop(1,'rgba(196,181,253,0)');
-  x.fillStyle=orb;x.fillRect(px,py,pw,ph);
+  x.save();rr(x,px,py,pw,ph,12);
+  x.strokeStyle='rgba(31,111,235,.18)';x.lineWidth=1;x.stroke();
   x.restore();
-  x.save();rr(x,px,py,pw,ph,15);x.strokeStyle='rgba(255,255,255,.42)';x.lineWidth=1;x.stroke();x.restore();
-  var sx=px+16,ty=py+19.5;
+  x.save();
+  x.strokeStyle='rgba(255,255,255,.92)';x.lineWidth=1;
+  x.beginPath();x.moveTo(px+12,py+1);x.lineTo(px+pw-12,py+1);x.stroke();
+  x.restore();
+  var sx=px+(pw-tot)/2,ty=py+19.5;
   x.textAlign='left';
   segs.forEach(function(s){
     x.font=F(s.w,fs);x.fillStyle=s.c;x.fillText(s.t,sx,ty);sx+=s.wd;
