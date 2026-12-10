@@ -394,7 +394,7 @@ function norm(x){
   delete x.CF;
   x.G.forEach(function(c){
     if(!c.al)c.al={};
-    if(c.k==='e'&&c.st==='added'&&!c.individual&&c.per==null&&c.tot>0){
+    if((c.k==='e'||c.k==='i')&&c.st==='added'&&!c.individual&&c.per==null&&c.tot>0){
       var ks=Object.keys(c.al);
       if(ks.length){
         var eq=Math.round((c.tot/ks.length)*100)/100;
@@ -1009,12 +1009,14 @@ function tblPng(t1,t2,month,head,rows,wd_,al,name,foot,fundBox){
       x.fillRect(X,y,TW,rh);var cx=X;
       r.forEach(function(t,i){
         var R=al[i]==='r',last=i===r.length-1,neg=String(t).charAt(0)==='-';
-        x.textAlign=R?'right':'left';x.font=F(hd||ft||i===0?700:500,hd?15:16);
+        var fw=hd||ft||i===0?700:500,fs=hd?15:16,txt=String(t);
+        x.textAlign=R?'right':'left';x.font=F(fw,fs);
+        while(x.measureText(txt).width>wd_[i]-22&&fs>11){fs-=0.5;x.font=F(fw,fs)}
         var col=hd?'#fff':'#17202a';
         if(!hd&&R&&last&&typeof t==='number')col=t<0?'#d6403f':'#0f8a5f';
         else if(!hd&&R&&neg)col='#d6403f';
         else if(ft&&!hd)col='#1d3a8a';
-        x.fillStyle=col;x.fillText(String(t),R?cx+wd_[i]-12:cx+14,y+28);cx+=wd_[i];
+        x.fillStyle=col;x.fillText(txt,R?cx+wd_[i]-12:cx+14,y+28);cx+=wd_[i];
       });
       x.lineWidth=1;
       var vx=X;
@@ -1205,7 +1207,7 @@ function vExp(){
   html+=expB(ms).map(function(b,i){
     var s=sm(b,ms);
     var t=function(a,dt){return a.length?a.map(function(x){return '<div class="row"><span>'+esc(x[0])+(dt?' <small class="mute">· '+cfmt(x[2])+'</small>':'')+'</span><b>'+x[1]+'</b></div>'}).join(''):'<div class="row mute">—</div>'};
-    return '<div class="card"><div class="nm">'+(i+1)+'. '+esc(nm(b,mv))+'<small>রুম '+b.r+'</small>'+(b.ph?'<small>📱 <a href="tel:'+esc(b.ph)+'" style="color:inherit">'+esc(b.ph)+'</a></small>':'')+'</div>'
+    return '<div class="card"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:4px"><div class="nm" style="margin:0">'+(i+1)+'. '+esc(nm(b,mv))+'<small>রুম '+b.r+'</small>'+(b.ph?'<small>📱 <a href="tel:'+esc(b.ph)+'" style="color:inherit">'+esc(b.ph)+'</a></small>':'')+'</div><button class="btn sm g" style="margin:0;padding:6px 10px;font-size:12px;flex-shrink:0;white-space:nowrap" onclick="indExpPng(\''+esc(b.id)+'\',\''+ms+'\')">📥 ছবি</button></div>'
       +'<div class="bal '+(s.bal<0?'neg':'')+'">'+s.bal+' ৳<small>'+(EXPP?'গত মাসের সংরক্ষিত অবশিষ্ট (Saved balance)':'Available balance')+'</small></div>'
       +'<div class="sec">জমাকৃত টাকা<em class="chip '+(s.pays.length?'ok':'')+'">'+s.pays.length+' বার</em></div>'+gv(s.pays)
       +'<div class="row" style="font-weight:700"><span>মোট জমাকৃত টাকা</span><b style="color:var(--ok)">'+s.pay+' ৳</b></div>'
@@ -1218,12 +1220,15 @@ function vExp(){
   $('#main').innerHTML=html;
 }
 function expPng(ms){
-  var mo=ms.slice(0,7),T0=[0,0,0,0,0];
+  var mo=ms.slice(0,7),T0=[0,0,0,0,0],Tkh=0,Twf=0;
   var rows=expB(ms).map(function(b,idx){
     var s=sm(b,ms);
-    var bs=rnd(s.bl.reduce(function(a,x){return a+x[1]},0)),es=rnd(s.ex.reduce(function(a,x){return a+x[1]},0));
+    var kh=rnd(s.bl.reduce(function(a,x){return a+(x[0]==='খালা বিল'?x[1]:0)},0));
+    var wf=rnd(s.bl.reduce(function(a,x){return a+(x[0]==='খালা বিল'?0:x[1])},0));
+    var bs=rnd(kh+wf),es=rnd(s.ex.reduce(function(a,x){return a+x[1]},0));
+    Tkh=rnd(Tkh+kh);Twf=rnd(Twf+wf);
     var arr=[s.pay,s.ml,bs,es,s.bal];arr.forEach(function(v,i){T0[i]=rnd(T0[i]+v)});
-    return [(idx+1)+'. '+nm(b,mo),s.pay,s.ml+' ('+mc(b,ms)+')',bs,es,s.bal];
+    return [(idx+1)+'. '+nm(b,mo),s.pay,s.ml+' ('+mc(b,ms)+')',kh+' (খালা) + '+wf+' (ওয়াইফাই) = '+bs,es,s.bal];
   });
   var S=sumData(mo);
   var fundBox={title:'মিল ফান্ডের টাকার হিসাব:',items:[
@@ -1232,8 +1237,141 @@ function expPng(ms){
     {l:'অবশিষ্ট মোট টাকা',v:S.rem+' ৳',c1:S.rem<0?'#ff7a59':'#12b886',c2:S.rem<0?'#e5484d':'#0f9d6e'}
   ]};
   tblPng('জাইফা ছাত্রাবাস ৫ম তলাঃ মিল সিস্টেম',['ব্যক্তিগত খরচ',mfmt(ms)],mo,
-    ['নাম','প্রদত্ত টাকা','মিল খরচ (F/N/D)','বিল (খালার বেতন, ওয়াইফাই)','এক্সট্রা','অবশিষ্ট ব্যালেন্স'],
-    rows,[175,110,230,230,80,160],['l','r','r','r','r','r'],'expense-'+mo+'.png',['মোট'].concat(T0),fundBox);
+    ['নাম','প্রদত্ত টাকা','মিল খরচ (F/N/D)','বিল (খালা + ওয়াইফাই = মোট)','এক্সট্রা','অবশিষ্ট ব্যালেন্স'],
+    rows,[175,110,230,370,80,160],['l','r','r','r','r','r'],'expense-'+mo+'.png',['মোট',T0[0],T0[1],Tkh+' (খালা) + '+Twf+' (ওয়াইফাই) = '+T0[2],T0[3],T0[4]],fundBox);
+}
+function indExpPng(bid,ms){
+  var b=D.B.find(function(x){return String(x.id)===String(bid)});
+  if(!b)return toast('বর্ডার পাওয়া যায়নি');
+  var mo=ms.slice(0,7),s=sm(b,ms),bName=nm(b,mo);
+  var kh=rnd(s.bl.reduce(function(a,x){return a+(x[0]==='খালা বিল'?x[1]:0)},0));
+  var wf=rnd(s.bl.reduce(function(a,x){return a+(x[0]==='খালা বিল'?0:x[1])},0));
+  var bs=rnd(kh+wf),es=rnd(s.ex.reduce(function(a,x){return a+x[1]},0));
+  var totCost=rnd(s.ml+bs+es);
+  var to=mend(ms)<today()?mend(ms):today(),days=[];
+  for(var d=ms;d<=to;d=addDay(d,1)){days.push({d:+d.slice(8),m:modeOn(b,d)})}
+  var secs=[];
+  var payRows=s.pays.length?s.pays.map(function(p){return {l:dfmt(p[0])+(p[2]?' · '+p[2]:''),r:p[1]+' ৳'}}):[{l:'কোনো জমা নেই',r:'—',mut:1}];
+  payRows.push({l:'মোট জমাকৃত টাকা',r:s.pay+' ৳',bold:1,col:'#0f8a5f'});
+  secs.push({t:'জমাকৃত টাকা ('+s.pays.length+' বার)',rows:payRows});
+  var mealRows=[{l:'মিল খরচ (Meals)',r:s.ml+' ৳',bold:1}];
+  if(s.gml){
+    mealRows.push({l:'↳ এর মধ্যে গেস্ট মিল ('+s.gms.map(function(x){return cfmt(x[0])+' '+x[1]+(x[2]>1?'×'+x[2]:'')+(x[4]?' · '+x[4]:'')}).join(', ')+')',r:s.gml+' ৳',sub:1});
+  }
+  mealRows.push({l:'মিল সংখ্যা (F/N/D)',r:mc(b,ms)});
+  secs.push({t:'মিল হিসাব',rows:mealRows});
+  var billRows=s.bl.length?s.bl.map(function(x){return {l:x[0],r:x[1]+' ৳'}}):[{l:'এখনো যোগ হয়নি',r:'—',mut:1}];
+  if(s.bl.length)billRows.push({l:'মোট বিল',r:kh+' (খালা) + '+wf+' (ওয়াইফাই) = '+bs+' ৳',bold:1,col:'#1d3a8a'});
+  secs.push({t:'বিল (খালা + ওয়াইফাই)',rows:billRows});
+  var exRows=s.ex.length?s.ex.map(function(x){return {l:x[0]+' · '+cfmt(x[2]),r:x[1]+' ৳'}}):[{l:'কোনো এক্সট্রা খরচ নেই',r:'—',mut:1}];
+  if(s.ex.length)exRows.push({l:'মোট এক্সট্রা খরচ',r:es+' ৳',bold:1,col:'#1d3a8a'});
+  secs.push({t:'এক্সট্রা খরচ',rows:exRows});
+  var W=640,pad=20,CW=W-pad*2,L2=['ব্যক্তিগত খরচের হিসাব',mfmt(ms)],y0=hHt(L2);
+  var heroH=208,rowH=30,secH=34;
+  var detH=16+secs.reduce(function(a,sc){return a+secH+sc.rows.length*rowH+8},0);
+  var perRow=8,histRows=Math.max(1,Math.ceil(days.length/perRow)),histH=64+histRows*34+10;
+  var H=y0+heroH+14+detH+14+histH+52;
+  var safeName=bName.replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,'-')||String(b.id);
+  mk(W,H,function(x){
+    bg(x,W,H);hdr(x,W,'জাইফা ছাত্রাবাস ৫ম তলাঃ মিল সিস্টেম',L2,mo);
+    var y=y0;
+    card(x,pad,y,CW,heroH,20);
+    x.textAlign='left';x.fillStyle='#141a26';x.font=F(800,21);
+    var nTxt=bName,nfs=21;while(x.measureText(nTxt).width>CW-220&&nfs>15){nfs--;x.font=F(800,nfs)}
+    x.fillText(nTxt,pad+18,y+34);
+    var rx=pad+CW-18;
+    if(b.ph){
+      var pt='📱 '+b.ph;x.font=F(600,12.5);var pw=x.measureText(pt).width+20;
+      rr(x,rx-pw,y+14,pw,26,13);x.fillStyle='#eef3ff';x.fill();
+      x.textAlign='center';x.fillStyle='#1f4fd8';x.fillText(pt,rx-pw/2,y+31);rx-=pw+8;
+    }
+    var rt='রুম '+b.r;x.font=F(700,12.5);var rw=x.measureText(rt).width+20;
+    rr(x,rx-rw,y+14,rw,26,13);x.fillStyle='#f1f5f9';x.fill();
+    x.textAlign='center';x.fillStyle='#334155';x.fillText(rt,rx-rw/2,y+31);
+    var bx=pad+16,by=y+52,bw=CW-32,bh=68;
+    var bc1=s.bal<0?'#ff7a59':'#12b886',bc2=s.bal<0?'#e5484d':'#0f9d6e';
+    tileShadow(x,bx,by,bw,bh,16,bc2);
+    x.save();rr(x,bx,by,bw,bh,16);x.clip();
+    var g=x.createLinearGradient(bx,by,bx+bw*.6,by+bh);g.addColorStop(0,bc1);g.addColorStop(1,bc2);
+    x.fillStyle=g;x.fillRect(bx,by,bw,bh);
+    var rg=x.createRadialGradient(bx+bw*.9,by,0,bx+bw*.9,by,bw*.55);rg.addColorStop(0,'rgba(255,255,255,.32)');rg.addColorStop(1,'rgba(255,255,255,0)');
+    x.fillStyle=rg;x.fillRect(bx,by,bw,bh);
+    x.restore();glassTile(x,bx,by,bw,bh,16);
+    x.textAlign='left';x.fillStyle='rgba(255,255,255,.94)';x.font=F(700,15);
+    x.fillText('অবশিষ্ট ব্যালেন্স',bx+16,by+30);
+    x.fillStyle='rgba(255,255,255,.82)';x.font=F(500,12);
+    x.fillText(mo!==curM()?'গত মাসের সংরক্ষিত অবশিষ্ট (Saved balance)':'Available balance',bx+16,by+50);
+    x.textAlign='right';x.fillStyle='#fff';x.font=F(800,28);
+    x.fillText(s.bal+' ৳',bx+bw-16,by+44);
+    var gap=10,tw=(bw-gap*2)/3,ty=by+bh+12,th=60;
+    var stats=[
+      {l:'মোট জমা',v:s.pay+' ৳',c1:'#4aa8ff',c2:'#2a62d9'},
+      {l:'মোট খরচ',v:totCost+' ৳',c1:'#0b1438',c2:'#34307f'},
+      {l:'মিল খরচ',v:s.ml+' ৳',c1:'#6366f1',c2:'#4338ca'}
+    ];
+    stats.forEach(function(st,idx){
+      var tx=bx+idx*(tw+gap);
+      tileShadow(x,tx,ty,tw,th,14,st.c2);
+      x.save();rr(x,tx,ty,tw,th,14);x.clip();
+      var sg=x.createLinearGradient(tx,ty,tx+tw*.5,ty+th);sg.addColorStop(0,st.c1);sg.addColorStop(1,st.c2);
+      x.fillStyle=sg;x.fillRect(tx,ty,tw,th);
+      var srg=x.createRadialGradient(tx+tw*.9,ty,0,tx+tw*.9,ty,tw*.65);srg.addColorStop(0,'rgba(255,255,255,.3)');srg.addColorStop(1,'rgba(255,255,255,0)');
+      x.fillStyle=srg;x.fillRect(tx,ty,tw,th);
+      x.restore();glassTile(x,tx,ty,tw,th,14);
+      x.textAlign='left';x.fillStyle='rgba(255,255,255,.88)';x.font=F(600,12);x.fillText(st.l,tx+12,ty+22);
+      x.fillStyle='#fff';x.font=F(800,18);x.fillText(st.v,tx+12,ty+46);
+    });
+    y+=heroH+14;
+    card(x,pad,y,CW,detH,20);
+    var cy=y+12;
+    secs.forEach(function(sc){
+      rr(x,pad+14,cy,CW-28,28,9);x.fillStyle='#eef3ff';x.fill();
+      x.textAlign='left';x.fillStyle='#1d3a8a';x.font=F(700,13.5);
+      x.fillText(sc.t,pad+24,cy+19);
+      cy+=secH;
+      sc.rows.forEach(function(r,ri){
+        var rTxt=String(r.r),lTxt=String(r.l);
+        x.font=F(r.bold?700:600,r.sub?12.5:14);
+        var rwVal=x.measureText(rTxt).width;
+        x.textAlign='right';x.fillStyle=r.col||(r.mut?'#8a94a6':'#141a26');
+        x.fillText(rTxt,pad+CW-22,cy+20);
+        var maxLW=CW-56-rwVal;
+        var lfs=r.sub?12:14,lfw=r.bold?700:500;
+        x.font=F(lfw,lfs);
+        while(x.measureText(lTxt).width>maxLW&&lfs>10.5){lfs-=0.5;x.font=F(lfw,lfs)}
+        if(x.measureText(lTxt).width>maxLW){while(lTxt.length>4&&x.measureText(lTxt+'…').width>maxLW){lTxt=lTxt.slice(0,-1)}lTxt+='…'}
+        x.textAlign='left';x.fillStyle=r.col||(r.mut||r.sub?'#64748b':'#1e293b');
+        x.fillText(lTxt,pad+22,cy+20);
+        if(ri<sc.rows.length-1){
+          x.strokeStyle='rgba(30,50,120,.08)';x.lineWidth=1;
+          x.beginPath();x.moveTo(pad+20,cy+rowH-1);x.lineTo(pad+CW-20,cy+rowH-1);x.stroke();
+        }
+        cy+=rowH;
+      });
+      cy+=8;
+    });
+    y+=detH+14;
+    card(x,pad,y,CW,histH,20);
+    x.textAlign='left';x.fillStyle='#141a26';x.font=F(700,15);
+    x.fillText('মিল ইতিহাস',pad+18,y+28);
+    x.fillStyle='#64748b';x.font=F(500,11.5);
+    x.fillText('F = পূর্ণ · N = রাত · D = দুপুর · X = বন্ধ',pad+18,y+46);
+    var MC={F:['#e6f7f0','#0f8a5f'],N:['#eaf0ff','#1f4fd8'],D:['#fef3c7','#92400e'],X:['#fee2e2','#b91c1c']};
+    var pGap=7,pW=(CW-36-pGap*(perRow-1))/perRow,pH=26,py0=y+58;
+    if(!days.length){
+      x.fillStyle='#8a94a6';x.font=F(500,13);x.fillText('—',pad+18,py0+18);
+    }else{
+      days.forEach(function(it,idx){
+        var col=idx%perRow,row=Math.floor(idx/perRow);
+        var px=pad+18+col*(pW+pGap),py=py0+row*(pH+8);
+        var st=MC[it.m]||['#f1f5f9','#334155'];
+        rr(x,px,py,pW,pH,8);x.fillStyle=st[0];x.fill();
+        x.textAlign='center';x.fillStyle=st[1];x.font=F(700,13);
+        x.fillText(it.d+it.m,px+pW/2,py+18);
+      });
+    }
+    ftr(x,W,y+histH+34);
+  },'expense-'+mo+'-'+safeName+'.png');
 }
 
 function mealPng(d){
@@ -1820,8 +1958,7 @@ function newC(){
     var L2=act(cd);
     if(!L2.length)return toast('কোনো বর্ডার নেই');
     var al={};
-    if(k==='e'){var eq=rnd(a/L2.length);L2.forEach(function(b){al[b.id]=eq})}
-    else{var p=Math.floor(a/L2.length),r=a%L2.length;L2.forEach(function(b,i){al[b.id]=p+(i<r?1:0)})}
+    var eq=rnd(a/L2.length);L2.forEach(function(b){al[b.id]=eq});
     var obj={id:uid(),k:k,lb:lb,date:cd,tot:a,st:'added',at:today(),al:al};
     if(exType){obj.sub=exType;if(note)obj.note=note}
     D.G.push(obj);
@@ -1850,8 +1987,7 @@ function doAdd(id){
     if(!L2.length)return toast('কোনো বর্ডার নেই');
     c.al={};
     if(c.per!=null){L2.forEach(function(b){c.al[b.id]=c.per})}
-    else if(c.k==='e'){var eq=rnd(c.tot/L2.length);L2.forEach(function(b){c.al[b.id]=eq})}
-    else{var p=Math.floor(c.tot/L2.length),r=c.tot%L2.length;L2.forEach(function(b,i){c.al[b.id]=p+(i<r?1:0)})}
+    else{var eq=rnd(c.tot/L2.length);L2.forEach(function(b){c.al[b.id]=eq})}
   }
   c.st='added';c.at=today();
   if(save()){toast('সবার হিসাবে যোগ হয়েছে');if(SUB==='kha')sKha();else sChg()}
@@ -2149,7 +2285,7 @@ function sumData(mv){
     var ks=D.K.filter(function(p){return !p.v&&p.day===d});
     var xs=D.G.filter(function(g){return g.k==='e'&&g.st==='added'&&g.date===d});
     var wt=0,kt=0,xt=0;
-    bs.forEach(function(g){wt+=sumAl(g)});
+    bs.forEach(function(g){wt+=(g.tot!=null?rnd(g.tot):sumAl(g))});
     ks.forEach(function(p){kt+=+p.a||0});
     xs.forEach(function(g){xt+=(g.tot!=null?rnd(g.tot):sumAl(g))});
     var bt=rnd(wt+kt);
